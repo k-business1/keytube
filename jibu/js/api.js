@@ -1,6 +1,6 @@
 // Only place the Apps Script URL is configured.
 const API_CONFIG = {
-  BASE_URL: "https://script.google.com/macros/s/AKfycbxVt-ZoCGnWRDAXjythkiwnIiNXH1LDaY06Fxx3IHo8-mAaRwmDXIgx53QCJ7ljnmU4/exec"
+  BASE_URL: "https://script.google.com/macros/s/AKfycbw4XcwZ6vDnH5uoCSTrgQdTIXcKNjJBsg6XIhb3PAFL9r65MlBThBpKRgECq2NpKcar/exec"
 };
 
 const API = {
