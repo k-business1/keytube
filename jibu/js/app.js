@@ -142,6 +142,8 @@ async function enter(){
 async function start(){
   const L=$("#loader"),M=$("#lmsg");
   $("#ham").onclick=()=>$("aside").classList.toggle("open");window.onhashchange=()=>S.user&&go();
+  $("#av").onclick=e=>{e.stopPropagation();$("#profMenu").hidden=!$("#profMenu").hidden};
+  $("#profMenu").onclick=()=>$("#profMenu").hidden=true;
   $("#lo").onclick=()=>{sessionStorage.removeItem("ebms_token");location.reload()};
   $("#pw").onclick=()=>{const o=prompt("Current password"),n=o&&prompt("New password (min 8)");if(n)act(async()=>{await API.call("chpw",{old:o,new:n});toast("Password changed")})};
   $("#lf").onsubmit=e=>{e.preventDefault();act(async()=>{const f=e.target,r=await API.login(f.u.value,f.p.value);sessionStorage.setItem("ebms_token",r.token);await enter()})};
@@ -152,6 +154,12 @@ async function start(){
   L.classList.add("hide");setTimeout(()=>L.remove(),500);
 }
 start();
+
+// Close profile menu when clicking outside
+document.addEventListener("click",e=>{
+  const p=$("#prof"),pm=$("#profMenu");
+  if(p&&pm&&!pm.hidden&&!p.contains(e.target))pm.hidden=true;
+});
 
 // Close the mobile menu: ✕ button, any menu link, or a tap outside it
 document.addEventListener("click",e=>{
