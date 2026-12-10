@@ -179,7 +179,6 @@ main {
   display: flex;
   gap: 12px;
   align-items: center;
-  margin-bottom: 16px;
   position: sticky;
   top: 0;
   z-index: 30;
@@ -218,6 +217,7 @@ main {
 }
 
 .prof-menu {
+  display: none;
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
@@ -227,10 +227,13 @@ main {
   border-radius: 12px;
   box-shadow: 0 10px 25px rgba(14, 27, 61, 0.12);
   padding: 6px;
-  display: flex;
   flex-direction: column;
   gap: 4px;
   z-index: 60;
+}
+
+.prof-menu.open {
+  display: flex;
 }
 
 .prof-menu button {
