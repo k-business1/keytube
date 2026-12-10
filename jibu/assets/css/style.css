@@ -10,9 +10,18 @@
   --bd: #e3eaf7;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100dvh;
+  overflow-x: hidden;
 }
 
 [hidden] {
@@ -29,6 +38,8 @@ body {
 #loader {
   position: fixed;
   inset: 0;
+  width: 100vw;
+  height: 100dvh;
   background: #fff;
   display: flex;
   flex-direction: column;
@@ -67,7 +78,8 @@ body {
 
 /* Login */
 #login {
-  min-height: 100vh;
+  width: 100%;
+  min-height: 100dvh;
   display: grid;
   place-items: center;
   padding: 16px;
@@ -96,8 +108,9 @@ body {
 /* App Shell */
 .app {
   display: grid;
-  grid-template-columns: 240px 1fr;
-  min-height: 100vh;
+  grid-template-columns: 240px minmax(0, 1fr);
+  width: 100%;
+  min-height: 100dvh;
 }
 
 aside {
@@ -107,6 +120,7 @@ aside {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  width: 100%;
 }
 
 .brand {
@@ -122,6 +136,7 @@ aside {
 
 .brand img {
   width: 38px;
+  flex-shrink: 0;
 }
 
 .brand b {
@@ -135,11 +150,15 @@ aside {
 }
 
 aside a {
+  display: flex;
+  align-items: center;
+  width: 100%;
   padding: 11px 14px;
   border-radius: 10px;
   color: #cfdcff;
   text-decoration: none;
   font-size: 14px;
+  line-height: 1.3;
   cursor: pointer;
 }
 
@@ -151,23 +170,37 @@ aside a:hover {
 
 main {
   padding: 18px;
+  width: 100%;
   min-width: 0;
 }
 
-/* Topbar */
+/* Topbar & Profile Menu */
 .top {
   display: flex;
   gap: 12px;
   align-items: center;
   margin-bottom: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--bg);
+  margin: -18px -18px 16px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--bd);
 }
 
 .top input {
   flex: 1;
+  min-width: 0;
   padding: 12px 14px;
   border: 1px solid var(--bd);
   border-radius: 12px;
   background: #f7faff;
+}
+
+.prof {
+  position: relative;
+  flex-shrink: 0;
 }
 
 .av {
@@ -180,6 +213,51 @@ main {
   place-items: center;
   font-weight: 700;
   flex-shrink: 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.prof-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 150px;
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(14, 27, 61, 0.12);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 60;
+}
+
+.prof-menu button {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--tx);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.prof-menu button:hover {
+  background: #f5f8ff;
+  color: var(--blue);
+}
+
+.prof-menu button.danger {
+  color: #d92d20;
+}
+
+.prof-menu button.danger:hover {
+  background: #fef3f2;
+  color: #d92d20;
 }
 
 /* Hero & Cards */
@@ -207,7 +285,7 @@ main {
 }
 
 .stats {
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-bottom: 16px;
 }
 
@@ -217,6 +295,7 @@ main {
   border-radius: 16px;
   padding: 16px;
   margin-bottom: 14px;
+  min-width: 0;
 }
 
 .stat small {
@@ -236,7 +315,7 @@ main {
 }
 
 .row {
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
 }
 
 .card h3 {
@@ -258,7 +337,7 @@ main {
 
 .qa {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -328,7 +407,7 @@ label select,
 
 .two {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   align-items: end;
 }
@@ -353,6 +432,7 @@ label select,
 
 .scroll {
   overflow-x: auto;
+  width: 100%;
 }
 
 table {
@@ -420,10 +500,22 @@ nav.bt {
   display: none;
 }
 
-/* Mobile Layout */
+/* Mobile menu and logo */
+.mlogo,
+#close {
+  display: none;
+}
+
+#menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Mobile / Tablet Layout */
 @media (max-width: 820px) {
   .app {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   aside {
@@ -433,25 +525,59 @@ nav.bt {
   aside.open {
     display: flex;
     position: fixed;
-    inset: 0 25% 0 0;
+    inset: 0 20% 0 0;
+    width: auto;
+    overflow-y: auto;
+    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.45);
     z-index: 50;
   }
 
+  aside > * {
+    flex-shrink: 0;
+  }
+
   .ham {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mlogo {
     display: block;
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  #close {
+    display: block;
+    margin-left: auto;
+    background: none;
+    border: 0;
+    font-size: 22px;
+    color: var(--navy);
+    padding: 6px;
+    cursor: pointer;
+  }
+
+  .top {
+    gap: 8px;
+    margin: -12px -12px 12px;
+    padding: 10px 12px;
   }
 
   .stats {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .row,
   .two {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   main {
-    padding: 12px 12px 80px;
+    padding: 12px 12px 84px;
   }
 
   .hero h1 {
@@ -464,6 +590,7 @@ nav.bt {
     bottom: 0;
     left: 0;
     right: 0;
+    width: 100%;
     background: #fff;
     border-top: 1px solid var(--bd);
     justify-content: space-around;
@@ -499,18 +626,3 @@ nav.bt {
     display: block;
   }
 }
-
-/* Mobile menu and logo */
-.mlogo,#close{display:none}
-#menu{display:flex;flex-direction:column;gap:4px}
-@media (max-width:820px){
-  .mlogo{display:block;width:34px;height:34px;object-fit:contain;flex-shrink:0}
-  #close{display:block;margin-left:auto;background:none;border:0;font-size:22px;color:var(--navy);padding:6px;cursor:pointer}
-  aside.open{overflow-y:auto;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
-  aside > *{flex-shrink:0}
-  .top{gap:8px}
-}
-
-/* Top bar stays in place while the page scrolls */
-.top{position:sticky;top:0;z-index:30;background:var(--bg);margin:-18px -18px 16px;padding:12px 18px;border-bottom:1px solid var(--bd)}
-@media (max-width:820px){.top{margin:-12px -12px 12px;padding:10px 12px}}
