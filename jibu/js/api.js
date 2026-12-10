@@ -1,13 +1,13 @@
 // Only place the Apps Script URL is configured.
 const API_CONFIG = {
-  BASE_URL: "https://script.google.com/macros/s/AKfycbw4XcwZ6vDnH5uoCSTrgQdTIXcKNjJBsg6XIhb3PAFL9r65MlBThBpKRgECq2NpKcar/exec"
+  BASE_URL: "https://script.google.com/macros/s/AKfycbwChwv6KHPEizXB_lNByVbrOYruod_bFbzsjrsa6f9AqzGMp5GiGVOZR1VZgqSny_8h/exec"
 };
 
 const API = {
   token: () => sessionStorage.getItem("ebms_token"),
 
   async call(action, data = {}) {
-    if (!API_CONFIG.BASE_URL || API_CONFIG.BASE_URL.includes("INSERT_")) {
+    if (!API_CONFIG.BASE_URL || API_CONFIG.BASE_URL.startsWith("INSERT")) {
       throw new Error("NOT_CONFIGURED");
     }
 
@@ -27,7 +27,6 @@ const API = {
         })
       });
     } catch (e) {
-      console.error(`[API:${action}] fetch error:`, e);
       throw new Error("Network error. Check your connection.");
     }
 
@@ -39,7 +38,7 @@ const API = {
       const hint = /<html|<!doctype/i.test(txt)
         ? "Apps Script returned a web page, not data. Redeploy as Web app: Execute as Me, Access = Anyone, and use the URL ending in /exec."
         : "Invalid server response: " + txt.slice(0, 120);
-      throw new Error(`${hint} (HTTP ${res.status})`);
+      throw new Error(hint + " (HTTP " + res.status + ")");
     }
 
     if (json.code === "AUTH_EXPIRED") {
