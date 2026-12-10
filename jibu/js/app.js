@@ -8,6 +8,23 @@ async function act(fn){if(busy)return;busy=true;try{await fn()}catch(e){toast(e.
 const opts=(a,v,l)=>a.map(x=>`<option value="${esc(x[v])}">${esc(typeof l==="function"?l(x):x[l])}</option>`).join("");
 const nm=(a,k,v,n="name")=>(a.find(x=>x[k]===v)||{})[n]||v||"";
 const tbl=(cols,rows)=>`<div class="scroll"><table><thead><tr>${cols.map(c=>`<th>${c[1]}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${c[2]?c[2](r):esc(r[c[0]])}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${cols.length}" class="msg">No records yet.</td></tr>`}</tbody></table></div>`;
+
+// ---- Loading screen: spinning logo ----
+let quiet=false,pending=0;
+document.head.insertAdjacentHTML("beforeend",`<style>
+@keyframes spinLogo{to{transform:rotate(360deg)}}
+#busy{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(255,255,255,.75);color:#0a2f6b;font-weight:700}
+#busy[hidden]{display:none}
+#busy img,#loader img{width:90px;height:90px;object-fit:contain;animation:spinLogo 1s linear infinite}
+</style>`);
+document.body.insertAdjacentHTML("beforeend",'<div id="busy" hidden><img src="assets/images/logo.png" alt=""><span>Loading...</span></div>');
+const _call=API.call.bind(API);
+API.call=async(action,data)=>{
+  const show=!quiet&&action!=="status";
+  if(show){pending++;$("#busy").hidden=false}
+  try{return await _call(action,data)}
+  finally{if(show&&--pending===0)$("#busy").hidden=true}
+};
 const own=()=>S.user.role==="owner";
 const OWN=[["dashboard","Dashboard"],["branches","Branches"],["sales","Sales"],["returns","Bottle Returns"],["readings","Production / Machine Readings"],["fnf","FNF Management"],["expenses","Expenses"],["employees","Employees"],["salaries","Salaries"],["inventory","Inventory"],["finance","Financial Management"],["reports","Reports"],["users","Users & Permissions"],["settings","Settings"],["audit","Audit Logs"]];
 const MGR=[["dashboard","Dashboard"],["sales","Sales"],["returns","Bottle Returns"],["readings","Machine Readings"],["expenses","Expenses"],["employees","Employees"],["inventory","Inventory"],["reports","Branch Reports"]];
@@ -22,11 +39,13 @@ async function section(cfg){
   const fm=div.querySelector("form");
   if(fm)fm.onsubmit=e=>{e.preventDefault();act(async()=>{const rec={};fs.forEach(f=>rec[f[0]]=fm.elements[f[0]].value);const b=fm.elements.branch_id?fm.elements.branch_id.value:"";
     cfg.act?await API.call(cfg.act,Object.assign({branch_id:b},rec)):await API.call("save",{sheet:cfg.sheet,branch_id:b,record:Object.assign({branch_id:b},rec)});
-    toast("Saved");fm.reset();await load()})};
+    toast("Saved");fm.reset();
+    // reload branches/products/categories so dropdowns show new records
+    if(["Branches","Products","ExpenseCategories"].includes(cfg.sheet)){S=await API.call("lookups");go()}else await load()})};
   $("#view").append(div);load().catch(e=>toast(e.message,1));return div;
 }
 const tgl=(sheet,key)=>r=>`<button class="btn sm" onclick="tg('${sheet}','${r[key]}','${r.status}')">${r.status==="inactive"?"Activate":"Deactivate"}</button>`;
-window.tg=(sheet,id,st)=>act(async()=>{await API.call("save",{sheet,record:{_id:id,status:st==="inactive"?"active":"inactive"}});go()});
+window.tg=(sheet,id,st)=>act(async()=>{await API.call("save",{sheet,record:{_id:id,status:st==="inactive"?"active":"inactive"}});S=await API.call("lookups");go()});
 const bn=r=>esc(nm(S.branches,"branch_id",r.branch_id));
 const prodOpt=c=>opts(S.products.filter(p=>!c||p.category===c),"product_id",p=>p.name+" ("+p.category+")");
 
@@ -44,7 +63,7 @@ P.dashboard=async()=>{
     $("#bb").innerHTML=own()?tbl([["name","Branch"],["revenue","Revenue",r=>R(r.revenue)],["costs","Costs",r=>R(r.costs)],["profit","Profit",r=>`<b class="${r.profit<0?"bad":""}">${R(r.profit)}</b>`],["m3","m³",r=>N(r.m3)]],d.byBranch):'<div class="msg">Owner view only.</div>';
     if(!chart)chart=new Chart($("#ch"),{type:"line",data:{labels:[],datasets:[{label:"Revenue",data:[],borderColor:"#1763f6",tension:.4},{label:"Costs",data:[],borderColor:"#12b76a",tension:.4}]},options:{plugins:{legend:{position:"bottom"}}}});
     chart.data.labels=d.labels;chart.data.datasets[0].data=d.revenueSeries;chart.data.datasets[1].data=d.costSeries;chart.update()};
-  $("#fg").onclick=()=>act(paint);await paint();poll=setInterval(()=>paint().catch(()=>{}),10000);
+  $("#fg").onclick=()=>act(paint);await paint();poll=setInterval(()=>{quiet=true;paint().catch(()=>{});quiet=false},10000);
 };
 const dashData=()=>API.call("dashboard",{branch_id:($("#fb")||{}).value||"",from:($("#ff")||{}).value||"",to:($("#ft")||{}).value||"",product_id:($("#fp")||{}).value||"",category:($("#fc")||{}).value||""});
 P.finance=async()=>{
@@ -127,9 +146,18 @@ async function start(){
   $("#pw").onclick=()=>{const o=prompt("Current password"),n=o&&prompt("New password (min 8)");if(n)act(async()=>{await API.call("chpw",{old:o,new:n});toast("Password changed")})};
   $("#lf").onsubmit=e=>{e.preventDefault();act(async()=>{const f=e.target,r=await API.login(f.u.value,f.p.value);sessionStorage.setItem("ebms_token",r.token);await enter()})};
   try{
-    M.textContent="Preparing your database…";const st=await API.status();if(!st.ready)throw new Error(st.errors?st.errors.join("; "):"Database not ready");
+    M.textContent="Loading...";const st=await API.status();if(!st.ready)throw new Error(st.errors?st.errors.join("; "):"Database not ready");
     if(API.token()){try{await enter()}catch(e){sessionStorage.removeItem("ebms_token");$("#login").hidden=false}}else $("#login").hidden=false;
   }catch(e){$("#login").hidden=false;$("#lerr").textContent=e.message==="NOT_CONFIGURED"?"Set the Apps Script URL in js/api.js":e.message;$("#lerr").classList.add("bad")}
   L.classList.add("hide");setTimeout(()=>L.remove(),500);
 }
 start();
+
+// Close the mobile menu: ✕ button, any menu link, or a tap outside it
+document.addEventListener("click",e=>{
+  const a=$("aside");
+  if(!a.classList.contains("open")||e.target.closest("#ham"))return;
+  const outside=!a.contains(e.target);
+  if(outside){e.preventDefault();e.stopPropagation()}
+  if(outside||e.target.closest("a,#close"))a.classList.remove("open");
+},true);
