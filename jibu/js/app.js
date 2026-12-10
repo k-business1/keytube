@@ -161,3 +161,10 @@ document.addEventListener("click",e=>{
   if(outside){e.preventDefault();e.stopPropagation()}
   if(outside||e.target.closest("a,#close"))a.classList.remove("open");
 },true);
+
+// Phones: go full screen on tap (browsers do not allow it without a tap)
+document.addEventListener("click",()=>{
+  const d=document.documentElement;
+  if(matchMedia("(pointer: coarse) and (max-width: 820px)").matches&&!document.fullscreenElement&&d.requestFullscreen)
+    d.requestFullscreen().catch(()=>{});
+},true);
