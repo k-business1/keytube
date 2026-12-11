@@ -16,6 +16,14 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 #busy{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(255,255,255,.75);color:#0a2f6b;font-weight:700}
 #busy[hidden]{display:none}
 #busy img,#loader img{width:90px;height:90px;object-fit:contain;animation:spinLogo 1s linear infinite}
+.prof{position:relative;flex-shrink:0}
+#av{cursor:pointer;user-select:none}
+.prof-menu{display:none;position:absolute;top:calc(100% + 8px);right:0;min-width:150px;background:#fff;border:1px solid #e3eaf7;border-radius:12px;box-shadow:0 10px 25px rgba(14,27,61,.12);padding:6px;flex-direction:column;gap:4px;z-index:60}
+.prof-menu.open{display:flex}
+.prof-menu button{width:100%;text-align:left;padding:10px 12px;border:0;border-radius:8px;background:transparent;color:#0e1b3d;font-size:14px;font-weight:600;cursor:pointer}
+.prof-menu button:hover{background:#f5f8ff;color:#1763f6}
+.prof-menu button.danger{color:#d92d20}
+.prof-menu button.danger:hover{background:#fef3f2}
 </style>`);
 document.body.insertAdjacentHTML("beforeend",'<div id="busy" hidden><img src="assets/images/logo.png" alt=""><span>Loading...</span></div>');
 const _call=API.call.bind(API);
@@ -26,9 +34,9 @@ API.call=async(action,data)=>{
   finally{if(show&&--pending===0)$("#busy").hidden=true}
 };
 const own=()=>S.user.role==="owner";
-const OWN=[["dashboard","Dashboard"],["branches","Branches"],["sales","Sales"],["returns","Bottle Returns"],["readings","Production / Machine Readings"],["fnf","FNF Management"],["expenses","Expenses"],["employees","Employees"],["salaries","Salaries"],["inventory","Inventory"],["finance","Financial Management"],["reports","Reports"],["users","Users & Permissions"],["settings","Settings"],["audit","Audit Logs"]];
-const MGR=[["dashboard","Dashboard"],["sales","Sales"],["returns","Bottle Returns"],["readings","Machine Readings"],["expenses","Expenses"],["employees","Employees"],["inventory","Inventory"],["reports","Branch Reports"]];
-const OPR=[["sales","Sales"],["returns","Bottle Returns"]];
+const OWN=[["dashboard","Dashboard"],["branches","Branches"],["sales","Sales"],["production","Bottles Produced"],["readings","Production / Machine Readings"],["fnf","FNF Management"],["expenses","Expenses"],["employees","Employees"],["salaries","Salaries"],["inventory","Inventory"],["finance","Financial Management"],["reports","Reports"],["users","Users & Permissions"],["settings","Settings"],["audit","Audit Logs"]];
+const MGR=[["dashboard","Dashboard"],["sales","Sales"],["production","Bottles Produced"],["readings","Machine Readings"],["expenses","Expenses"],["inventory","Inventory"],["reports","Branch Reports"]];
+const OPR=[["sales","Sales"],["production","Bottles Produced"]];
 const menu=()=>S.user.role==="owner"?OWN:S.user.role==="manager"?MGR:OPR;
 
 async function section(cfg){
@@ -41,7 +49,7 @@ async function section(cfg){
     cfg.act?await API.call(cfg.act,Object.assign({branch_id:b},rec)):await API.call("save",{sheet:cfg.sheet,branch_id:b,record:Object.assign({branch_id:b},rec)});
     toast("Saved");fm.reset();
     // reload branches/products/categories so dropdowns show new records
-    if(["Branches","Products","ExpenseCategories"].includes(cfg.sheet)){S=await API.call("lookups");go()}else await load()})};
+    if(["Branches","Products","ExpenseCategories"].includes(cfg.sheet)){S=await API.call("lookups");go()}else if(cfg.reload)go();else await load()})};
   $("#view").append(div);load().catch(e=>toast(e.message,1));return div;
 }
 const tgl=(sheet,key)=>r=>`<button class="btn sm" onclick="tg('${sheet}','${r[key]}','${r.status}')">${r.status==="inactive"?"Activate":"Deactivate"}</button>`;
@@ -57,7 +65,7 @@ P.dashboard=async()=>{
   chart=null;
   const paint=async()=>{const d=await dashData();
     const k=[["Revenue",R(d.revenue)],["Operating costs",R(d.costs)],["FNF cost",R(d.fnf)],["Salaries",R(d.salaries)],["Net profit",R(d.profit)],["Sales today",R(d.todaySales)],["Water used",N(d.m3)+" m³"],["Unpaid FNF",R(d.unpaidFnf)],["Unpaid salaries",R(d.unpaidSalaries)],["Stock units",N(d.stock)],["Receivables",R(d.receivables)],["Branches",d.branches]];
-    $("#kp").innerHTML=k.map(x=>`<div class="card stat"><small>${x[0]}</small><b>${x[1]}</b></div>`).join("");
+    $("#kp").innerHTML=k.filter(x=>own()||!/salar/i.test(x[0])).map(x=>`<div class="card stat"><small>${x[0]}</small><b>${x[1]}</b></div>`).join("");
     $("#al").innerHTML=d.alerts.map(a=>`<div class="al">${esc(a)}</div>`).join("")||'<div class="msg">No alerts.</div>';
     $("#ac").innerHTML=d.recent.map(a=>`<div class="act">${esc(a.a)}<span>${D(a.t)}</span></div>`).join("")||'<div class="msg">No activity yet.</div>';
     $("#bb").innerHTML=own()?tbl([["name","Branch"],["revenue","Revenue",r=>R(r.revenue)],["costs","Costs",r=>R(r.costs)],["profit","Profit",r=>`<b class="${r.profit<0?"bad":""}">${R(r.profit)}</b>`],["m3","m³",r=>N(r.m3)]],d.byBranch):'<div class="msg">Owner view only.</div>';
@@ -93,7 +101,14 @@ P.sales=async()=>{
   $("#save").onclick=()=>act(async()=>{const r=await API.call("sale",{branch_id:bv(),customer_name:$("#cn").value,items:cart,method:$("#pm").value,paid:$("#pd").value});toast("Sale saved: "+R(r.total));cart=[];$("#pd").value="";draw();S.customers=(await API.call("lookups")).customers;await rec()});
   await lp();await rec();
 };
-P.returns=()=>section({t:"Bottle Return (no revenue)",branch:1,act:"bottleReturn",bt:"Record return",f:[["product_id","Bottle type","select",prodOpt("Empty Bottle")],["quantity","Returned quantity","number"],["customer_name","Client","text"]],list:"BottleReturns",cols:()=>[["datetime","Time",r=>D(r.datetime)],["b","Branch",bn],["customer_name","Client"],["p","Bottle",r=>esc(nm(S.products,"product_id",r.product_id))],["quantity","Qty"]]});
+P.production=async()=>{
+  await section({t:"Daily Bottles Produced",branch:1,act:"production",reload:1,bt:"Save production",f:[["product_id","Bottle (water product)","select",prodOpt("Water")],["quantity","Number of bottles","number"],["production_date","Date","date",todayS()]],list:"Production",cols:()=>[["production_date","Date",r=>esc(String(r.production_date).slice(0,10))],["b","Branch",bn],["p","Bottle",r=>esc(nm(S.products,"product_id",r.product_id))],["quantity","Qty"],["status","Status"]].concat(own()?[["x","",r=>r.status==="void"?"":`<button class="btn sm" onclick="voidP('${r.production_id}')">Void</button>`]]:[])});
+  const card=(t,h)=>$("#view").insertAdjacentHTML("beforeend",`<div class="card"><h3>${t}</h3>${h}</div>`);
+  const inv=await API.call("list",{sheet:"Inventory"});
+  card("Bottles in stock",tbl([["b","Branch",bn],["p","Bottle",r=>esc(nm(S.products,"product_id",r.product_id))],["quantity","In stock",r=>N(r.quantity)]],inv));
+  if(S.user.role!=="operator")card("Daily water lost",tbl([["date","Date"],["branch","Branch"],["used","Meter (L)",r=>N(r.used)],["bottled","Bottled (L)",r=>N(r.bottled)],["lost","Lost (L)",r=>r.lost>0?`<b class="bad">${N(r.lost)}</b>`:r.lost<0?"Check entries ("+N(r.lost)+")":"0"]],await API.call("waterLoss",{})));
+};
+window.voidP=id=>{if(confirm("Void this production record?"))act(async()=>{await API.call("voidProduction",{production_id:id});toast("Voided");go()})};
 P.readings=()=>section({t:"Machine Reading (end of day)",branch:1,act:"reading",bt:"Save reading",f:[["machine_id","Machine","text","M1"],["reading_date","Date","date",todayS()],["reading_m3","Cumulative reading (m³)","number"],["notes","Notes","text"]].concat(own()?[["override","Authorized correction","select",'<option value="">No</option><option value="1">Yes (replace existing / allow lower)</option>']]:[]),list:"MachineReadings",cols:()=>[["reading_date","Date",r=>esc(String(r.reading_date).slice(0,10))],["b","Branch",bn],["machine_id","Machine"],["reading_m3","Reading m³",r=>N(r.reading_m3)],["consumption_m3","Consumed m³",r=>N(r.consumption_m3)],["status","Status"]]});
 P.expenses=()=>section({t:"Record Expense",branch:1,sheet:"Expenses",f:[["category","Expense type","select",opts(S.cats,"name","name")],["description","Details","text"],["amount","Amount (RWF)","number"],["date","Date","date",todayS()],["receipt_ref","Receipt reference","text"]],list:"Expenses",cols:()=>[["date","Date",r=>esc(String(r.date).slice(0,10))],["b","Branch",bn],["category","Type"],["description","Details"],["amount","Amount",r=>R(r.amount)]]});
 P.employees=()=>section({t:"Employees",branch:own()?1:0,sheet:"Employees",f:own()?[["name","Name","text"],["contact","Contact","text"],["position","Position","text"],["salary","Salary (RWF)","number"],["frequency","Pay frequency","select","<option>Monthly</option><option>Weekly</option><option>Daily</option>"],["start_date","Start date","date",todayS()]]:[],list:"Employees",cols:()=>[["name","Name"],["b","Branch",bn],["position","Position"],["contact","Contact"],["salary","Salary",r=>own()?R(r.salary):"—"],["status","Status"]].concat(own()?[["x","",tgl("Employees","employee_id")]]:[])});
@@ -118,10 +133,10 @@ P.settings=async()=>{
 };
 P.audit=()=>section({t:"Audit Logs",list:"AuditLogs",cols:()=>[["datetime","Time",r=>D(r.datetime)],["user_id","User"],["action","Action"],["entity","Entity"],["entity_id","Record"],["details","Details"]]});
 P.reports=async()=>{
-  const L=own()?["Sales","SaleItems","BottleReturns","MachineReadings","FNFStatements","FNFPayments","Expenses","SalaryRecords","Inventory","InventoryMovements"]:["Sales","BottleReturns","MachineReadings","Expenses","Inventory"];
+  const L=own()?["Sales","SaleItems","Production","MachineReadings","FNFStatements","FNFPayments","Expenses","SalaryRecords","Inventory","InventoryMovements"]:["Sales","Production","MachineReadings","Expenses","Inventory"];
   $("#view").innerHTML=`<div class="card"><h3>Reports</h3><div class="flt"><select id="rs">${L.map(x=>`<option>${x}</option>`).join("")}</select>${own()?`<select id="fb"><option value="">All branches</option>${opts(S.branches,"branch_id","name")}</select>`:""}<input type="date" id="ff"><input type="date" id="ft"><button class="btn p" id="fg">Show</button><button class="btn sm" onclick="print()">Print / PDF</button><button class="btn sm" id="csv">CSV</button></div></div><div class="card" id="rp"></div>`;
   let rows=[],keys=[];
-  const run=()=>act(async()=>{rows=await API.call("list",{sheet:$("#rs").value,branch_id:($("#fb")||{}).value||""});const dk=["datetime","date","reading_date","period","month"].find(k=>rows[0]&&k in rows[0]),f=$("#ff").value,t=$("#ft").value;
+  const run=()=>act(async()=>{rows=await API.call("list",{sheet:$("#rs").value,branch_id:($("#fb")||{}).value||""});const dk=["production_date","datetime","date","reading_date","period","month"].find(k=>rows[0]&&k in rows[0]),f=$("#ff").value,t=$("#ft").value;
     if(dk)rows=rows.filter(r=>{const x=String(r[dk]).slice(0,10);return(!f||x>=f)&&(!t||x<=t)});keys=rows[0]?Object.keys(rows[0]).filter(k=>k!=="password_hash"):[];$("#rp").innerHTML=tbl(keys.map(k=>[k,k.replace(/_/g," ")]),rows)});
   $("#fg").onclick=run;$("#csv").onclick=()=>{const c=[keys.join(",")].concat(rows.map(r=>keys.map(k=>'"'+String(r[k]??"").replace(/"/g,'""')+'"').join(","))).join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:"text/csv"}));a.download=$("#rs").value+".csv";a.click()};run();
 };
@@ -129,7 +144,6 @@ window.voidS=id=>{const r=prompt("Reason for voiding this sale?");if(r)act(async
 window.collect=(id,o)=>{const a=prompt("Amount collected (outstanding "+Math.round(o)+")",Math.round(o));if(a)act(async()=>{await API.call("arPay",{ar_id:id,amount:a});toast("Payment recorded");go()})};
 window.stmt=id=>{const r=_st[id],w=window.open("","_blank"),row=(a,b)=>`<tr><td>${a}</td><td style="text-align:right">${b}</td></tr>`;
  w.document.write(`<html><head><title>FNF Statement</title><style>body{font-family:sans-serif;padding:30px;max-width:640px;margin:auto}td{padding:7px 0;border-bottom:1px solid #ddd}table{width:100%}</style></head><body><h2>EBMS-jibu — FNF Statement</h2><p>Payable to JIBU Industry · ${esc(String(r.month).slice(0,7))}</p><table>${row("Branch",esc(nm(S.branches,"branch_id",r.branch_id)))}${row("Previous reading",N(r.prev_reading)+" m³")}${row("Current reading",N(r.curr_reading)+" m³")}${row("Consumption",N(r.m3)+" m³")}${row("Average price per m³",R(r.price))}${row("<b>Total FNF payable</b>","<b>"+R(r.payable)+"</b>")}${row("Payments made",R(r.paid))}${row("Outstanding balance",R(r.payable-r.paid))}${row("Status",esc(r.status))}</table><script>print()<\/script></body></html>`);w.document.close()};
-const _ret=P.returns;P.returns=async()=>{await _ret();const d=document.createElement("div");d.className="card";d.innerHTML="<h3>Bottles currently with customers</h3>";$("#view").append(d);d.innerHTML+=tbl([["customer","Client"],["b","Branch",bn],["p","Bottle",r=>esc(nm(S.products,"product_id",r.product_id))],["held","With customer",r=>r.held<0?`<span class="bad">${r.held} (over-returned)</span>`:r.held]],await API.call("bottleBalances",{}))};
 const _inv=P.inventory;P.inventory=async()=>{await _inv();if(own())await section({t:"Transfer stock between branches",act:"transfer",bt:"Transfer",f:[["from_branch","From","select",opts(S.branches,"branch_id","name")],["to_branch","To","select",opts(S.branches,"branch_id","name")],["product_id","Product","select",prodOpt()],["quantity","Quantity","number"]]})};
 const _fin=P.finance;P.finance=async()=>{await _fin();await section({t:"Record Other Income",branch:1,sheet:"OtherIncome",f:[["description","Description","text"],["amount","Amount (RWF)","number"],["date","Date","date",todayS()]],list:"OtherIncome",cols:()=>[["date","Date",r=>esc(String(r.date).slice(0,10))],["b","Branch",bn],["description","Description"],["amount","Amount",r=>R(r.amount)]]})};
 function go(){clearInterval(poll);const m=menu(),p=(location.hash||"#").slice(1),page=m.some(x=>x[0]===p)?p:m[0][0];
@@ -142,6 +156,15 @@ async function enter(){
 async function start(){
   const L=$("#loader"),M=$("#lmsg");
   $("#ham").onclick=()=>$("aside").classList.toggle("open");window.onhashchange=()=>S.user&&go();
+  const av=$("#av"),pw=$("#pw"),lo=$("#lo");
+  if(av&&pw&&lo&&!$("#profMenu")){
+    const prof=document.createElement("div");prof.className="prof";prof.id="prof";
+    const pm=document.createElement("div");pm.className="prof-menu";pm.id="profMenu";
+    lo.classList.add("danger");
+    av.parentNode.insertBefore(prof,av);
+    prof.append(av,pm);
+    pm.append(pw,lo);
+  }
   $("#av").onclick=e=>{e.stopPropagation();$("#profMenu").classList.toggle("open")};
   $("#profMenu").onclick=()=>$("#profMenu").classList.remove("open");
   $("#lo").onclick=()=>{sessionStorage.removeItem("ebms_token");location.reload()};
@@ -171,7 +194,8 @@ document.addEventListener("click",e=>{
 },true);
 
 // Phones: go full screen on tap (browsers do not allow it without a tap)
-document.addEventListener("click",()=>{
+document.addEventListener("click",e=>{
+  if(e.target.closest("#prof"))return;
   const d=document.documentElement;
   if(matchMedia("(pointer: coarse) and (max-width: 820px)").matches&&!document.fullscreenElement&&d.requestFullscreen)
     d.requestFullscreen().catch(()=>{});
