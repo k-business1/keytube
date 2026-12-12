@@ -7,7 +7,7 @@ const toast=(m,e)=>{const t=document.createElement("div");t.className="toast"+(e
 async function act(fn){if(busy)return;busy=true;try{await fn()}catch(e){toast(e.message,1)}finally{busy=false}}
 const opts=(a,v,l)=>a.map(x=>`<option value="${esc(x[v])}">${esc(typeof l==="function"?l(x):x[l])}</option>`).join("");
 const nm=(a,k,v,n="name")=>(a.find(x=>x[k]===v)||{})[n]||v||"";
-const tbl=(cols,rows)=>`<div class="scroll"><table><thead><tr>${cols.map(c=>`<th>${c[1]}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${c[2]?c[2](r):esc(r[c[0]])}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${cols.length}" class="msg">No records yet.</td></tr>`}</tbody></table></div>`;
+const tbl=(cols,rows)=>(cols=cols.filter(c=>c[1]!=="Branch"||(S.user&&S.user.role==="owner")),`<div class="scroll"><table><thead><tr>${cols.map(c=>`<th>${c[1]}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${c[2]?c[2](r):esc(r[c[0]])}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${cols.length}" class="msg">No records yet.</td></tr>`}</tbody></table></div>`);
 
 // ---- Loading screen: spinning logo ----
 let quiet=false,pending=0;
@@ -16,14 +16,6 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 #busy{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(255,255,255,.75);color:#0a2f6b;font-weight:700}
 #busy[hidden]{display:none}
 #busy img,#loader img{width:90px;height:90px;object-fit:contain;animation:spinLogo 1s linear infinite}
-.prof{position:relative;flex-shrink:0}
-#av{cursor:pointer;user-select:none}
-.prof-menu{display:none;position:absolute;top:calc(100% + 8px);right:0;min-width:150px;background:#fff;border:1px solid #e3eaf7;border-radius:12px;box-shadow:0 10px 25px rgba(14,27,61,.12);padding:6px;flex-direction:column;gap:4px;z-index:60}
-.prof-menu.open{display:flex}
-.prof-menu button{width:100%;text-align:left;padding:10px 12px;border:0;border-radius:8px;background:transparent;color:#0e1b3d;font-size:14px;font-weight:600;cursor:pointer}
-.prof-menu button:hover{background:#f5f8ff;color:#1763f6}
-.prof-menu button.danger{color:#d92d20}
-.prof-menu button.danger:hover{background:#fef3f2}
 </style>`);
 document.body.insertAdjacentHTML("beforeend",'<div id="busy" hidden><img src="assets/images/logo.png" alt=""><span>Loading...</span></div>');
 const _call=API.call.bind(API);
@@ -34,7 +26,7 @@ API.call=async(action,data)=>{
   finally{if(show&&--pending===0)$("#busy").hidden=true}
 };
 const own=()=>S.user.role==="owner";
-const OWN=[["dashboard","Dashboard"],["branches","Branches"],["sales","Sales"],["production","Bottles Produced"],["readings","Production / Machine Readings"],["fnf","FNF Management"],["expenses","Expenses"],["employees","Employees"],["salaries","Salaries"],["inventory","Inventory"],["finance","Financial Management"],["reports","Reports"],["users","Users & Permissions"],["settings","Settings"],["audit","Audit Logs"]];
+const OWN=[["dashboard","Dashboard"],["branches","Branches"],["sales","Sales"],["production","Bottles Produced"],["readings","Production / Machine Readings"],["fnf","FNF Management"],["expenses","Expenses"],["employees","Employees"],["salaries","Salaries"],["inventory","Inventory"],["finance","Financial Management"],["reports","Reports"],["users","Users & Permissions"],["settings","Settings"],["ebm","EBM / RRA"],["audit","Audit Logs"]];
 const MGR=[["dashboard","Dashboard"],["sales","Sales"],["production","Bottles Produced"],["readings","Machine Readings"],["expenses","Expenses"],["inventory","Inventory"],["reports","Branch Reports"]];
 const OPR=[["sales","Sales"],["production","Bottles Produced"]];
 const menu=()=>S.user.role==="owner"?OWN:S.user.role==="manager"?MGR:OPR;
@@ -59,16 +51,16 @@ const prodOpt=c=>opts(S.products.filter(p=>!c||p.category===c),"product_id",p=>p
 
 const P={};
 P.dashboard=async()=>{
-  $("#view").innerHTML=`<div class="hero"><h1>Welcome back, ${esc(S.user.name)}!</h1><p>${own()?"All branches":esc(nm(S.branches,"branch_id",S.user.branch_id))} · EBMS-jibu</p></div>
+  $("#view").innerHTML=`<div class="hero"><h1>Welcome back, ${esc(S.user.name)}!</h1><p>${own()?"All branches · ":""}EBMS-jibu</p></div>
   <div class="card flt"><select id="fp"><option value="">All products</option>${opts(S.products,"product_id","name")}</select><select id="fc"><option value="">All categories</option>${opts(S.cats,"name","name")}</select>${own()?`<select id="fb"><option value="">All branches</option>${opts(S.branches,"branch_id","name")}</select>`:""}<input type="date" id="ff"><input type="date" id="ft"><button class="btn p" id="fg">Apply</button></div>
-  <div class="grid stats" id="kp"></div><div class="grid row"><div class="card"><h3>Revenue vs Costs (6 months)</h3><canvas id="ch" height="150"></canvas></div><div class="card"><h3>Alerts</h3><div id="al"></div><h3 style="margin-top:14px">Recent Activities</h3><div id="ac"></div></div></div><div class="card"><h3>Branch comparison</h3><div id="bb"></div></div>`;
+  <div class="grid stats" id="kp"></div><div class="grid row"><div class="card"><h3>Revenue vs Costs (6 months)</h3><canvas id="ch" height="150"></canvas></div><div class="card"><h3>Alerts</h3><div id="al"></div><h3 style="margin-top:14px">Recent Activities</h3><div id="ac"></div></div></div>${own()?'<div class="card"><h3>Branch comparison</h3><div id="bb"></div></div>':""}`;
   chart=null;
   const paint=async()=>{const d=await dashData();
     const k=[["Revenue",R(d.revenue)],["Operating costs",R(d.costs)],["FNF cost",R(d.fnf)],["Salaries",R(d.salaries)],["Net profit",R(d.profit)],["Sales today",R(d.todaySales)],["Water used",N(d.m3)+" m³"],["Unpaid FNF",R(d.unpaidFnf)],["Unpaid salaries",R(d.unpaidSalaries)],["Stock units",N(d.stock)],["Receivables",R(d.receivables)],["Branches",d.branches]];
-    $("#kp").innerHTML=k.filter(x=>own()||!/salar/i.test(x[0])).map(x=>`<div class="card stat"><small>${x[0]}</small><b>${x[1]}</b></div>`).join("");
+    $("#kp").innerHTML=k.filter(x=>own()||!/salar|^Branches$/i.test(x[0])).map(x=>`<div class="card stat"><small>${x[0]}</small><b>${x[1]}</b></div>`).join("");
     $("#al").innerHTML=d.alerts.map(a=>`<div class="al">${esc(a)}</div>`).join("")||'<div class="msg">No alerts.</div>';
     $("#ac").innerHTML=d.recent.map(a=>`<div class="act">${esc(a.a)}<span>${D(a.t)}</span></div>`).join("")||'<div class="msg">No activity yet.</div>';
-    $("#bb").innerHTML=own()?tbl([["name","Branch"],["revenue","Revenue",r=>R(r.revenue)],["costs","Costs",r=>R(r.costs)],["profit","Profit",r=>`<b class="${r.profit<0?"bad":""}">${R(r.profit)}</b>`],["m3","m³",r=>N(r.m3)]],d.byBranch):'<div class="msg">Owner view only.</div>';
+    if(own())$("#bb").innerHTML=tbl([["name","Branch"],["revenue","Revenue",r=>R(r.revenue)],["costs","Costs",r=>R(r.costs)],["profit","Profit",r=>`<b class="${r.profit<0?"bad":""}">${R(r.profit)}</b>`],["m3","m³",r=>N(r.m3)]],d.byBranch);
     if(!chart)chart=new Chart($("#ch"),{type:"line",data:{labels:[],datasets:[{label:"Revenue",data:[],borderColor:"#1763f6",tension:.4},{label:"Costs",data:[],borderColor:"#12b76a",tension:.4}]},options:{plugins:{legend:{position:"bottom"}}}});
     chart.data.labels=d.labels;chart.data.datasets[0].data=d.revenueSeries;chart.data.datasets[1].data=d.costSeries;chart.update()};
   $("#fg").onclick=()=>act(paint);await paint();poll=setInterval(()=>{quiet=true;paint().catch(()=>{});quiet=false},10000);
@@ -95,10 +87,12 @@ P.sales=async()=>{
   const draw=()=>{const t=cart.reduce((s,i)=>s+i.quantity*prices[i.product_id],0);$("#cart").innerHTML=cart.map((i,x)=>`<div class="cartl"><span>${i.quantity} × ${esc(nm(S.products,"product_id",i.product_id))}</span><span>${R(i.quantity*prices[i.product_id])} <a onclick="_rm(${x})" class="bad">✕</a></span></div>`).join("")+`<div class="cartl"><b>Total</b><b>${R(t)}</b></div>`};
   window._rm=i=>{cart.splice(i,1);draw()};
   const lp=async()=>{prices=await API.call("priceMap",{branch_id:bv()});cart=[];fill();draw()};
-  const rec=async()=>{if(S.user.role!=="operator")$("#ar").innerHTML=tbl([["customer_name","Client"],["amount","Debt",r=>R(r.amount)],["paid","Collected",r=>R(r.paid)],["status","Status"],["x","",r=>r.status==="Open"?`<button class="btn sm" onclick="collect('${r.ar_id}',${r.amount-r.paid})">Collect</button>`:""]],await API.call("list",{sheet:"AccountsReceivable",branch_id:bv()}));$("#rec").innerHTML=tbl([["datetime","Time",r=>D(r.datetime)],["customer_name","Client"],["total","Total",r=>R(r.total)],["paid","Paid",r=>R(r.paid)],["method","Method"],["x","",r=>r.status==="void"?"VOID":own()?`<button class="btn sm" onclick="voidS('${r.sale_id}')">Void</button>`:""]],await API.call("list",{sheet:"Sales",branch_id:bv()}))};
+  let ei={enabled:false,receipts:[]};
+  const rec=async()=>{ei=await API.call("ebmInfo",{branch_id:bv()});if(S.user.role!=="operator")$("#ar").innerHTML=tbl([["customer_name","Client"],["amount","Debt",r=>R(r.amount)],["paid","Collected",r=>R(r.paid)],["status","Status"],["x","",r=>r.status==="Open"?`<button class="btn sm" onclick="collect('${r.ar_id}',${r.amount-r.paid})">Collect</button>`:""]],await API.call("list",{sheet:"AccountsReceivable",branch_id:bv()}));$("#rec").innerHTML=tbl([["datetime","Time",r=>D(r.datetime)],["customer_name","Client"],["total","Total",r=>R(r.total)],["paid","Paid",r=>R(r.paid)],["method","Method"],["e","EBM",r=>{if(!ei.enabled||r.status==="void")return "";const x=ei.receipts.find(y=>y.sale_id===r.sale_id&&y.status==="Certified");return x?`<button class="btn sm noprint" onclick="ebmPrint('${r.sale_id}')">Print #${esc(x.rcpt_no)}</button>`:`<button class="btn sm" onclick="ebmIssue('${r.sale_id}')">Generate EBM</button>`}],["x","",r=>r.status==="void"?"VOID":own()?`<button class="btn sm" onclick="voidS('${r.sale_id}')">Void</button>`:""]],await API.call("list",{sheet:"Sales",branch_id:bv()}))};
   $("#cat").onchange=fill;if(own())$("#br").onchange=()=>act(async()=>{await lp();await rec()});
   $("#add").onclick=()=>{const p=$("#pr").value,q=Math.floor(+$("#q").value);if(!p||q<1)return toast("Select a product and quantity",1);const e=cart.find(i=>i.product_id===p);e?e.quantity+=q:cart.push({product_id:p,quantity:q});draw()};
-  $("#save").onclick=()=>act(async()=>{const r=await API.call("sale",{branch_id:bv(),customer_name:$("#cn").value,items:cart,method:$("#pm").value,paid:$("#pd").value});toast("Sale saved: "+R(r.total));cart=[];$("#pd").value="";draw();S.customers=(await API.call("lookups")).customers;await rec()});
+  $("#save").onclick=()=>act(async()=>{const r=await API.call("sale",{branch_id:bv(),customer_name:$("#cn").value,items:cart,method:$("#pm").value,paid:$("#pd").value});toast("Sale saved: "+R(r.total));cart=[];$("#pd").value="";draw();S.customers=(await API.call("lookups")).customers;await rec();
+    if(ei.enabled&&ei.auto){try{await API.call("ebmIssue",{sale_id:r.sale_id});toast("EBM receipt issued");await rec()}catch(e){toast(e.message,1)}}});
   await lp();await rec();
 };
 P.production=async()=>{
@@ -109,7 +103,7 @@ P.production=async()=>{
   if(S.user.role!=="operator")card("Daily water lost",tbl([["date","Date"],["branch","Branch"],["used","Meter (L)",r=>N(r.used)],["bottled","Bottled (L)",r=>N(r.bottled)],["lost","Lost (L)",r=>r.lost>0?`<b class="bad">${N(r.lost)}</b>`:r.lost<0?"Check entries ("+N(r.lost)+")":"0"]],await API.call("waterLoss",{})));
 };
 window.voidP=id=>{if(confirm("Void this production record?"))act(async()=>{await API.call("voidProduction",{production_id:id});toast("Voided");go()})};
-P.readings=()=>section({t:"Machine Reading (end of day)",branch:1,act:"reading",bt:"Save reading",f:[["machine_id","Machine","text","M1"],["reading_date","Date","date",todayS()],["reading_m3","Cumulative reading (m³)","number"],["notes","Notes","text"]].concat(own()?[["override","Authorized correction","select",'<option value="">No</option><option value="1">Yes (replace existing / allow lower)</option>']]:[]),list:"MachineReadings",cols:()=>[["reading_date","Date",r=>esc(String(r.reading_date).slice(0,10))],["b","Branch",bn],["machine_id","Machine"],["reading_m3","Reading m³",r=>N(r.reading_m3)],["consumption_m3","Consumed m³",r=>N(r.consumption_m3)],["status","Status"]]});
+P.readings=()=>section({t:"Machine Reading (end of day)",branch:1,act:"reading",bt:"Save reading",f:[["reading_date","Date","date",todayS()],["reading_m3","Cumulative reading (m³)","number"],["notes","Notes","text"]].concat(own()?[["override","Authorized correction","select",'<option value="">No</option><option value="1">Yes (replace existing / allow lower)</option>']]:[]),list:"MachineReadings",cols:()=>[["reading_date","Date",r=>esc(String(r.reading_date).slice(0,10))],["b","Branch",bn],["reading_m3","Reading m³",r=>N(r.reading_m3)],["consumption_m3","Consumed m³",r=>N(r.consumption_m3)],["status","Status"]]});
 P.expenses=()=>section({t:"Record Expense",branch:1,sheet:"Expenses",f:[["category","Expense type","select",opts(S.cats,"name","name")],["description","Details","text"],["amount","Amount (RWF)","number"],["date","Date","date",todayS()],["receipt_ref","Receipt reference","text"]],list:"Expenses",cols:()=>[["date","Date",r=>esc(String(r.date).slice(0,10))],["b","Branch",bn],["category","Type"],["description","Details"],["amount","Amount",r=>R(r.amount)]]});
 P.employees=()=>section({t:"Employees",branch:own()?1:0,sheet:"Employees",f:own()?[["name","Name","text"],["contact","Contact","text"],["position","Position","text"],["salary","Salary (RWF)","number"],["frequency","Pay frequency","select","<option>Monthly</option><option>Weekly</option><option>Daily</option>"],["start_date","Start date","date",todayS()]]:[],list:"Employees",cols:()=>[["name","Name"],["b","Branch",bn],["position","Position"],["contact","Contact"],["salary","Salary",r=>own()?R(r.salary):"—"],["status","Status"]].concat(own()?[["x","",tgl("Employees","employee_id")]]:[])});
 P.inventory=()=>section({t:"Stock Adjustment",branch:1,act:"adjust",bt:"Save adjustment",f:[["product_id","Product","select",prodOpt()],["type","Type","select","<option>Opening</option><option>Received</option><option>Damaged</option><option>Lost</option><option>Adjustment+</option><option>Adjustment-</option>"],["quantity","Quantity","number"],["reason","Reason","text"]],list:"Inventory",cols:()=>[["b","Branch",bn],["p","Product",r=>esc(nm(S.products,"product_id",r.product_id))],["c","Category",r=>esc(nm(S.products,"product_id",r.product_id,"category"))],["quantity","In stock",r=>N(r.quantity)]]});
@@ -131,13 +125,22 @@ P.settings=async()=>{
   await section({t:"FNF Price per m³",branch:"opt",sheet:"FNFSettings",f:[["price_per_m3","Price per m³ (RWF)","number"],["effective_date","Effective date","date",todayS()]],list:"FNFSettings",cols:()=>[["b","Branch",r=>r.branch_id?bn(r):"All branches"],["price_per_m3","Price/m³",r=>R(r.price_per_m3)],["effective_date","From",r=>esc(String(r.effective_date).slice(0,10))]]});
   await section({t:"Expense Categories",sheet:"ExpenseCategories",f:[["name","Category name","text"]],list:"ExpenseCategories",cols:()=>[["name","Name"],["status","Status"],["x","",tgl("ExpenseCategories","category_id")]]});
 };
+P.ebm=async()=>{
+  await section({t:"EBM / RRA connection (one setup per branch)",branch:1,act:"ebmSave",bt:"Save EBM settings",f:[["taxpayer_name","Business name on receipt","text"],["tin","TIN (9 digits)","text"],["bhf_id","RRA branch ID","text","00"],["device_serial","Device serial number","text"],["base_url","RRA API address (https://...)","text"],["security_key","Security key (leave empty to keep the saved one)","password"],["tax_code","Tax code","select","<option value='B'>B — 18% taxable</option><option value='A'>A — exempt / 0%</option>"],["vat_rate","VAT rate %","number","18"],["auto","Issue EBM automatically after each sale","select","<option>No</option><option>Yes</option>"],["enabled","EBM enabled","select","<option>Yes</option><option>No</option>"]],
+    list:"EbmSettings",cols:()=>[["b","Branch",bn],["taxpayer_name","Business"],["tin","TIN"],["bhf_id","Branch ID"],["base_url","API"],["auto","Auto"],["enabled","On"],["key_set","Key saved"],["x","",r=>`<button class="btn sm" onclick="ebmTest('${r.branch_id}')">Test</button>`]]});
+};
+window.ebmTest=b=>act(async()=>{const r=await API.call("ebmTest",{branch_id:b});toast(r.reachable?"RRA server reachable (HTTP "+r.http+")":"Server error (HTTP "+r.http+")",!r.reachable)});
+window.ebmIssue=id=>act(async()=>{const r=await API.call("ebmIssue",{sale_id:id});toast("EBM receipt #"+r.rcpt_no);go()});
+window.ebmPrint=id=>{const w=window.open("","_blank");act(async()=>{const d=await API.call("ebmReceipt",{sale_id:id}),r=d.receipt,s=d.sale,c=d.cfg,row=(a,b)=>`<tr><td>${a}</td><td style="text-align:right">${b}</td></tr>`,rate=+c.vat_rate||18;
+  const net=d.items.reduce((t,i)=>t+(c.tax_code==="B"?i.line_total/(1+rate/100):+i.line_total),0),tot=+s.total,qr=["RRA EBM",c.tin,r.rcpt_no,r.sdc_id,r.signature].join("|");
+  w.document.write(`<html><head><title>EBM Receipt</title><style>body{font-family:monospace;padding:16px;max-width:360px;margin:auto}table{width:100%;font-size:13px}td{padding:3px 0}hr{border:0;border-top:1px dashed #333}.c{text-align:center}</style></head><body><div class="c"><b>${esc(c.taxpayer_name)}</b><br>TIN: ${esc(c.tin)}</div><hr><table>${row("Receipt No",esc(r.rcpt_no))}${row("Date",D(r.issued_at||s.datetime))}${row("Client",esc(s.customer_name))}${row("Payment",esc(s.method))}</table><hr><table>${d.items.map(i=>row(esc(i.name)+"<br>"+i.quantity+" x "+R(i.unit_price),R(i.line_total))).join("")}</table><hr><table>${row("Taxable amount",R(net))}${row("VAT "+(c.tax_code==="B"?rate+"%":"exempt"),R(tot-net))}${row("<b>TOTAL</b>","<b>"+R(tot)+"</b>")}</table><hr><table>${row("SDC ID",esc(r.sdc_id))}${row("MRC",esc(r.mrc))}</table><div style="word-break:break-all;font-size:11px">Signature: ${esc(r.signature)}<br>Internal data: ${esc(r.internal_data)}</div><div id="q" class="c" style="margin-top:10px"></div><p class="c">Thank you</p><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>try{new QRCode(document.getElementById("q"),{text:${JSON.stringify(qr)},width:120,height:120})}catch(e){}setTimeout(function(){print()},700)<\/script></body></html>`);w.document.close()}).catch(()=>{})};
 P.audit=()=>section({t:"Audit Logs",list:"AuditLogs",cols:()=>[["datetime","Time",r=>D(r.datetime)],["user_id","User"],["action","Action"],["entity","Entity"],["entity_id","Record"],["details","Details"]]});
 P.reports=async()=>{
   const L=own()?["Sales","SaleItems","Production","MachineReadings","FNFStatements","FNFPayments","Expenses","SalaryRecords","Inventory","InventoryMovements"]:["Sales","Production","MachineReadings","Expenses","Inventory"];
   $("#view").innerHTML=`<div class="card"><h3>Reports</h3><div class="flt"><select id="rs">${L.map(x=>`<option>${x}</option>`).join("")}</select>${own()?`<select id="fb"><option value="">All branches</option>${opts(S.branches,"branch_id","name")}</select>`:""}<input type="date" id="ff"><input type="date" id="ft"><button class="btn p" id="fg">Show</button><button class="btn sm" onclick="print()">Print / PDF</button><button class="btn sm" id="csv">CSV</button></div></div><div class="card" id="rp"></div>`;
   let rows=[],keys=[];
   const run=()=>act(async()=>{rows=await API.call("list",{sheet:$("#rs").value,branch_id:($("#fb")||{}).value||""});const dk=["production_date","datetime","date","reading_date","period","month"].find(k=>rows[0]&&k in rows[0]),f=$("#ff").value,t=$("#ft").value;
-    if(dk)rows=rows.filter(r=>{const x=String(r[dk]).slice(0,10);return(!f||x>=f)&&(!t||x<=t)});keys=rows[0]?Object.keys(rows[0]).filter(k=>k!=="password_hash"):[];$("#rp").innerHTML=tbl(keys.map(k=>[k,k.replace(/_/g," ")]),rows)});
+    if(dk)rows=rows.filter(r=>{const x=String(r[dk]).slice(0,10);return(!f||x>=f)&&(!t||x<=t)});keys=rows[0]?Object.keys(rows[0]).filter(k=>k!=="password_hash"&&(own()||k!=="branch_id")):[];$("#rp").innerHTML=tbl(keys.map(k=>[k,k.replace(/_/g," ")]),rows)});
   $("#fg").onclick=run;$("#csv").onclick=()=>{const c=[keys.join(",")].concat(rows.map(r=>keys.map(k=>'"'+String(r[k]??"").replace(/"/g,'""')+'"').join(","))).join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:"text/csv"}));a.download=$("#rs").value+".csv";a.click()};run();
 };
 window.voidS=id=>{const r=prompt("Reason for voiding this sale?");if(r)act(async()=>{await API.call("voidSale",{sale_id:id,reason:r});toast("Sale voided");go()})};
@@ -156,15 +159,6 @@ async function enter(){
 async function start(){
   const L=$("#loader"),M=$("#lmsg");
   $("#ham").onclick=()=>$("aside").classList.toggle("open");window.onhashchange=()=>S.user&&go();
-  const av=$("#av"),pw=$("#pw"),lo=$("#lo");
-  if(av&&pw&&lo&&!$("#profMenu")){
-    const prof=document.createElement("div");prof.className="prof";prof.id="prof";
-    const pm=document.createElement("div");pm.className="prof-menu";pm.id="profMenu";
-    lo.classList.add("danger");
-    av.parentNode.insertBefore(prof,av);
-    prof.append(av,pm);
-    pm.append(pw,lo);
-  }
   $("#av").onclick=e=>{e.stopPropagation();$("#profMenu").classList.toggle("open")};
   $("#profMenu").onclick=()=>$("#profMenu").classList.remove("open");
   $("#lo").onclick=()=>{sessionStorage.removeItem("ebms_token");location.reload()};
@@ -194,8 +188,7 @@ document.addEventListener("click",e=>{
 },true);
 
 // Phones: go full screen on tap (browsers do not allow it without a tap)
-document.addEventListener("click",e=>{
-  if(e.target.closest("#prof"))return;
+document.addEventListener("click",()=>{
   const d=document.documentElement;
   if(matchMedia("(pointer: coarse) and (max-width: 820px)").matches&&!document.fullscreenElement&&d.requestFullscreen)
     d.requestFullscreen().catch(()=>{});
