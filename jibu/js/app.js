@@ -26,8 +26,8 @@ API.call=async(action,data)=>{
   finally{if(show&&--pending===0)$("#busy").hidden=true}
 };
 const own=()=>S.user.role==="owner";
-const OWN=[["dashboard","Dashboard"],["branches","Branches"],["sales","Sales"],["production","Bottles Produced"],["readings","Production / Machine Readings"],["fnf","FNF Management"],["expenses","Expenses"],["employees","Employees"],["salaries","Salaries"],["inventory","Inventory"],["finance","Financial Management"],["reports","Reports"],["users","Users & Permissions"],["settings","Settings"],["audit","Audit Logs"]];
-const MGR=[["dashboard","Dashboard"],["sales","Sales"],["production","Bottles Produced"],["readings","Machine Readings"],["expenses","Expenses"],["inventory","Inventory"],["reports","Branch Reports"]];
+const OWN=[["dashboard","Dashboard"],["branches","Branches"],["sales","Sales"],["salesreturns","Sales Returns"],["waterloss","Water Loss"],["production","Bottles Produced"],["readings","Production / Machine Readings"],["fnf","FNF Management"],["expenses","Expenses"],["employees","Employees"],["salaries","Salaries"],["inventory","Inventory"],["finance","Financial Management"],["reports","Reports"],["users","Users & Permissions"],["settings","Settings"],["audit","Audit Logs"]];
+const MGR=[["dashboard","Dashboard"],["sales","Sales"],["salesreturns","Sales Returns"],["waterloss","Water Loss"],["production","Bottles Produced"],["readings","Machine Readings"],["expenses","Expenses"],["inventory","Inventory"],["reports","Branch Reports"]];
 const OPR=[["sales","Sales"],["production","Bottles Produced"]];
 const menu=()=>S.user.role==="owner"?OWN:S.user.role==="manager"?MGR:OPR;
 
@@ -56,8 +56,8 @@ P.dashboard=async()=>{
   <div class="grid stats" id="kp"></div><div class="grid row"><div class="card"><h3>Revenue vs Costs (6 months)</h3><canvas id="ch" height="150"></canvas></div><div class="card"><h3>Alerts</h3><div id="al"></div><h3 style="margin-top:14px">Recent Activities</h3><div id="ac"></div></div></div>${own()?'<div class="card"><h3>Branch comparison</h3><div id="bb"></div></div>':""}`;
   chart=null;
   const paint=async()=>{const d=await dashData();
-    const k=[["Revenue",R(d.revenue)],["Operating costs",R(d.costs)],["FNF cost",R(d.fnf)],["Salaries",R(d.salaries)],["Net profit",R(d.profit)],["Sales today",R(d.todaySales)],["Water used",N(d.m3)+" m³"],["Unpaid FNF",R(d.unpaidFnf)],["Unpaid salaries",R(d.unpaidSalaries)],["Stock units",N(d.stock)],["Receivables",R(d.receivables)],["Branches",d.branches]];
-    $("#kp").innerHTML=k.filter(x=>own()||!/salar|^Branches$/i.test(x[0])).map(x=>`<div class="card stat"><small>${x[0]}</small><b>${x[1]}</b></div>`).join("");
+    const k=[["Revenue",R(d.revenue)],["Operating costs",R(d.costs)],["FNF cost",R(d.fnf)],["Salaries",R(d.salaries)],["Net profit",R(d.profit)],["Sales today",R(d.todaySales)],["Water used",N(d.m3)+" m³"],["Unpaid FNF",R(d.unpaidFnf)],["Unpaid salaries",R(d.unpaidSalaries)],["Returned (replaced free)",R(d.returns)],["Water lost",N(d.lostLitres)+" L"],["Water lost cost",R(d.lostCost)],["Returned water cost",R(d.returnCost)],["Stock units",N(d.stock)],["Receivables",R(d.receivables)],["Branches",d.branches]];
+    $("#kp").innerHTML=k.filter(x=>own()||!/salar|^Branches$|^Water lost cost$|^Returned water cost$/i.test(x[0])).map(x=>`<div class="card stat"><small>${x[0]}</small><b>${x[1]}</b></div>`).join("");
     $("#al").innerHTML=d.alerts.map(a=>`<div class="al">${esc(a)}</div>`).join("")||'<div class="msg">No alerts.</div>';
     $("#ac").innerHTML=d.recent.map(a=>`<div class="act">${esc(a.a)}<span>${D(a.t)}</span></div>`).join("")||'<div class="msg">No activity yet.</div>';
     if(own())$("#bb").innerHTML=tbl([["name","Branch"],["revenue","Revenue",r=>R(r.revenue)],["costs","Costs",r=>R(r.costs)],["profit","Profit",r=>`<b class="${r.profit<0?"bad":""}">${R(r.profit)}</b>`],["m3","m³",r=>N(r.m3)]],d.byBranch);
@@ -69,8 +69,9 @@ const dashData=()=>API.call("dashboard",{branch_id:($("#fb")||{}).value||"",from
 P.finance=async()=>{
   $("#view").innerHTML=`<div class="card flt"><select id="fb"><option value="">All branches</option>${opts(S.branches,"branch_id","name")}</select><input type="date" id="ff"><input type="date" id="ft"><button class="btn p" id="fg">Apply</button><button class="btn sm noprint" onclick="print()">Print</button></div><div id="pl"></div>`;
   const paint=async()=>{const d=await dashData(),row=(a,b,s)=>`<tr><td>${s?"&nbsp;&nbsp;":""}${a}</td><td style="text-align:right">${R(b)}</td></tr>`;
-    $("#pl").innerHTML=`<div class="card"><h3>Profit &amp; Loss</h3><table>${row("<b>Revenue</b>",d.revenue)}${row("Water sales",d.water,1)}${row("Empty bottle sales",d.bottles,1)}${row("Other income",d.otherIncome)}${row("<b>Costs</b>",d.costs)}${row("FNF (accrued)",d.fnf,1)}${row("Salaries (accrued)",d.salaries,1)}${row("Other expenses",d.expenses,1)}${row("<b>Net profit</b>",d.profit)}</table></div>
+    $("#pl").innerHTML=`<div class="card"><h3>Profit &amp; Loss</h3><table>${row("<b>Revenue</b>",d.revenue)}${row("Water sales",d.water,1)}${row("Empty bottle sales",d.bottles,1)}${row("Other income",d.otherIncome)}${row("Less: bottles returned &amp; replaced free",-d.returns)}${row("<b>Costs</b>",d.costs)}${row("FNF (accrued)",d.fnf,1)}${row("Salaries (accrued)",d.salaries,1)}${row("Other expenses",d.expenses,1)}${row("<b>Net profit</b>",d.profit)}</table></div>
     <div class="card"><h3>Cash &amp; balances</h3><table>${row("Cash received on sales",d.cash)}${row("Outstanding customer receivables",d.receivables)}${row("Unpaid FNF liability",d.unpaidFnf)}${row("Unpaid salaries liability",d.unpaidSalaries)}</table></div>
+    <div class="card"><h3>Water losses (already inside the FNF cost)</h3><table>${row("Water lost: "+N(d.lostLitres)+" L",d.lostCost)}${row("Water returned &amp; destroyed: "+N(d.returnLitres)+" L",d.returnCost)}</table></div>
     <div class="card"><h3>Branch comparison</h3>${tbl([["name","Branch"],["revenue","Revenue",r=>R(r.revenue)],["costs","Costs",r=>R(r.costs)],["profit","Profit",r=>R(r.profit)]],d.byBranch)}</div>`};
   $("#fg").onclick=()=>act(paint);await paint();
 };
@@ -123,9 +124,25 @@ P.settings=async()=>{
   await section({t:"FNF Price per m³",branch:"opt",sheet:"FNFSettings",f:[["price_per_m3","Price per m³ (RWF)","number"],["effective_date","Effective date","date",todayS()]],list:"FNFSettings",cols:()=>[["b","Branch",r=>r.branch_id?bn(r):"All branches"],["price_per_m3","Price/m³",r=>R(r.price_per_m3)],["effective_date","From",r=>esc(String(r.effective_date).slice(0,10))]]});
   await section({t:"Expense Categories",sheet:"ExpenseCategories",f:[["name","Category name","text"]],list:"ExpenseCategories",cols:()=>[["name","Name"],["status","Status"],["x","",tgl("ExpenseCategories","category_id")]]});
 };
+P.salesreturns=async()=>{
+  const names=[...new Set(S.customers.map(c=>c.name))].sort();
+  if(!names.length){$("#view").innerHTML='<div class="card"><h3>Sales Returns</h3><div class="msg">No clients yet. Clients appear here after their first sale.</div></div>';return}
+  $("#view").insertAdjacentHTML("beforeend",'<div class="card"><div class="msg">The client brings back a bottle and receives a replacement from stock. The returned bottle is destroyed, its water volume is counted as water returned, and its selling value is removed from income.</div></div>');
+  await section({t:"Record a Sales Return",branch:1,act:"salesReturn",reload:1,bt:"Save return",f:[["customer_name","Client","select",names.map(n=>`<option>${esc(n)}</option>`).join("")],["product_id","Bottle type","select",prodOpt("Water")],["quantity","Number of bottles returned","number","1"],["description","Description (why / condition, e.g. destroyed)","text"],["return_date","Date","date",todayS()]],
+    list:"SalesReturns",cols:()=>[["return_date","Date",r=>esc(String(r.return_date).slice(0,10))],["b","Branch",bn],["customer_name","Client"],["p","Bottle",r=>esc(nm(S.products,"product_id",r.product_id))],["quantity","Qty"],["volume_litres","Water returned (L)",r=>N(r.volume_litres)],["value","Value removed",r=>R(r.value)]].concat(own()?[["water_cost","Water cost",r=>R(r.water_cost)]]:[]).concat([["description","Description"],["status","Status"]]).concat(own()?[["x","",r=>r.status==="void"?"":`<button class="btn sm" onclick="voidR('${r.return_id}')">Void</button>`]]:[])});
+};
+window.voidR=id=>{if(confirm("Void this return? The replacement bottle goes back to stock."))act(async()=>{await API.call("voidSalesReturn",{return_id:id});toast("Voided");go()})};
+P.waterloss=async()=>{
+  $("#view").innerHTML=`<div class="card flt">${own()?`<select id="wb"><option value="">All branches</option>${opts(S.branches,"branch_id","name")}</select>`:""}<select id="wm"><option value="day">Daily</option><option value="month">Monthly</option></select><input type="date" id="wf"><input type="date" id="wt"><button class="btn p" id="wg">Show</button></div><div class="card" id="wr"></div>`;
+  const run=()=>act(async()=>{const rows=await API.call("waterReport",{branch_id:($("#wb")||{}).value||"",mode:$("#wm").value,from:$("#wf").value,to:$("#wt").value}),sm=k=>rows.reduce((t,r)=>t+(+r[k]||0),0);
+    const cols=[["period","Period"],["used","Meter (L)",r=>N(r.used)],["bottled","Bottled (L)",r=>N(r.bottled)],["lost","Water lost (L)",r=>r.lost>0?`<b class="bad">${N(r.lost)}</b>`:r.lost<0?"Check entries ("+N(r.lost)+")":"0"]]
+      .concat(own()?[["lostCost","Cost of water lost",r=>R(r.lostCost)]]:[]).concat([["retQty","Bottles returned"],["retLitres","Water returned (L)",r=>N(r.retLitres)]]).concat(own()?[["retCost","Cost of water returned",r=>R(r.retCost)],["retValue","Income removed",r=>R(r.retValue)]]:[]);
+    $("#wr").innerHTML=(own()?`<div class="grid stats"><div class="card stat"><small>Water lost</small><b>${N(sm("lost"))} L</b></div><div class="card stat"><small>Cost of water lost</small><b>${R(sm("lostCost"))}</b></div><div class="card stat"><small>Water returned</small><b>${N(sm("retLitres"))} L</b></div><div class="card stat"><small>Cost of water returned</small><b>${R(sm("retCost"))}</b></div></div>`:"")+tbl(cols,rows)});
+  $("#wg").onclick=run;run();
+};
 P.audit=()=>section({t:"Audit Logs",list:"AuditLogs",cols:()=>[["datetime","Time",r=>D(r.datetime)],["user_id","User"],["action","Action"],["entity","Entity"],["entity_id","Record"],["details","Details"]]});
 P.reports=async()=>{
-  const L=own()?["Sales","SaleItems","Production","MachineReadings","FNFStatements","FNFPayments","Expenses","SalaryRecords","Inventory","InventoryMovements"]:["Sales","Production","MachineReadings","Expenses","Inventory"];
+  const L=own()?["Sales","SaleItems","Production","SalesReturns","MachineReadings","FNFStatements","FNFPayments","Expenses","SalaryRecords","Inventory","InventoryMovements"]:["Sales","Production","MachineReadings","Expenses","Inventory"];
   $("#view").innerHTML=`<div class="card"><h3>Reports</h3><div class="flt"><select id="rs">${L.map(x=>`<option>${x}</option>`).join("")}</select>${own()?`<select id="fb"><option value="">All branches</option>${opts(S.branches,"branch_id","name")}</select>`:""}<input type="date" id="ff"><input type="date" id="ft"><button class="btn p" id="fg">Show</button><button class="btn sm" onclick="print()">Print / PDF</button><button class="btn sm" id="csv">CSV</button></div></div><div class="card" id="rp"></div>`;
   let rows=[],keys=[];
   const run=()=>act(async()=>{rows=await API.call("list",{sheet:$("#rs").value,branch_id:($("#fb")||{}).value||""});const dk=["production_date","datetime","date","reading_date","period","month"].find(k=>rows[0]&&k in rows[0]),f=$("#ff").value,t=$("#ft").value;
