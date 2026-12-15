@@ -695,9 +695,9 @@ nav.bt {
 @media (max-width: 820px) {
   .app {
     grid-template-columns: 1fr;
-    height: auto;
+    height: 100dvh;
     min-height: 100dvh;
-    overflow: visible;
+    overflow: hidden;
   }
 
   aside {
@@ -743,16 +743,19 @@ nav.bt {
   }
 
   main {
-    height: auto;
-    min-height: 100dvh;
-    overflow-y: visible;
-    padding: 0 16px 84px;
+    height: 100dvh;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 16px calc(84px + env(safe-area-inset-bottom, 0px));
   }
 
   .top {
+    position: sticky;
+    top: 0;
     gap: 10px;
     margin: 0 -16px 14px;
-    padding: 12px 16px;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
   }
 
   .hero {
@@ -788,7 +791,7 @@ nav.bt {
     background: #fff;
     border-top: 1px solid var(--bd);
     justify-content: space-around;
-    padding: 12px 0;
+    padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px));
     z-index: 40;
     box-shadow: 0 -4px 16px rgba(11, 42, 111, 0.05);
   }
