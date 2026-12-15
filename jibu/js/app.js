@@ -9,21 +9,26 @@ const opts=(a,v,l)=>a.map(x=>`<option value="${esc(x[v])}">${esc(typeof l==="fun
 const nm=(a,k,v,n="name")=>(a.find(x=>x[k]===v)||{})[n]||v||"";
 const tbl=(cols,rows)=>(cols=cols.filter(c=>c[1]!=="Branch"||(S.user&&S.user.role==="owner")),`<div class="scroll"><table><thead><tr>${cols.map(c=>`<th>${c[1]}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${c[2]?c[2](r):esc(r[c[0]])}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${cols.length}" class="msg">No records yet.</td></tr>`}</tbody></table></div>`);
 
-// ---- Loading screen: spinning logo ----
+// ---- Professional non-blocking loading indicator ----
 let quiet=false,pending=0;
 document.head.insertAdjacentHTML("beforeend",`<style>
 @keyframes spinLogo{to{transform:rotate(360deg)}}
-#busy{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(255,255,255,.75);color:#0a2f6b;font-weight:700}
+@keyframes barSlide{0%{background-position:200% 0}100%{background-position:-200% 0}}
+#loader img{width:76px;height:76px;object-fit:contain;animation:spinLogo 1.1s linear infinite}
+#busy{position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;pointer-events:none;background:linear-gradient(90deg,#0b2a6f 0%,#1763f6 40%,#38bdf8 50%,#1763f6 60%,#0b2a6f 100%);background-size:200% 100%;animation:barSlide 1.1s linear infinite;box-shadow:0 1px 6px rgba(23,99,246,.35)}
 #busy[hidden]{display:none}
-#busy img,#loader img{width:90px;height:90px;object-fit:contain;animation:spinLogo 1s linear infinite}
+#busy-pill{position:fixed;bottom:18px;right:18px;z-index:9998;display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:#0b2a6f;color:#fff;font-size:12.5px;font-weight:600;letter-spacing:.2px;box-shadow:0 8px 20px rgba(11,42,111,.22);pointer-events:none}
+#busy-pill[hidden]{display:none}
+#busy-pill i{width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spinLogo .75s linear infinite;display:inline-block}
+@media(max-width:820px){#busy-pill{bottom:68px;right:12px}}
 </style>`);
-document.body.insertAdjacentHTML("beforeend",'<div id="busy" hidden><img src="assets/images/logo.png" alt=""><span>Loading...</span></div>');
+document.body.insertAdjacentHTML("beforeend",'<div id="busy" hidden></div><div id="busy-pill" hidden><i></i><span>Syncing...</span></div>');
 const _call=API.call.bind(API);
 API.call=async(action,data)=>{
   const show=!quiet&&action!=="status";
-  if(show){pending++;$("#busy").hidden=false}
+  if(show){pending++;$("#busy").hidden=false;$("#busy-pill").hidden=false}
   try{return await _call(action,data)}
-  finally{if(show&&--pending===0)$("#busy").hidden=true}
+  finally{if(show&&--pending===0){$("#busy").hidden=true;$("#busy-pill").hidden=true}}
 };
 const own=()=>S.user.role==="owner";
 const OWN=[["dashboard","Dashboard"],["branches","Branches"],["sales","Sales"],["salesreturns","Sales Returns"],["waterloss","Water Loss"],["production","Bottles Produced"],["readings","Production / Machine Readings"],["fnf","FNF Management"],["expenses","Expenses"],["employees","Employees"],["salaries","Salaries"],["inventory","Inventory"],["finance","Financial Management"],["reports","Reports"],["users","Users & Permissions"],["settings","Settings"],["audit","Audit Logs"]];
@@ -52,8 +57,9 @@ const prodOpt=c=>opts(S.products.filter(p=>!c||p.category===c),"product_id",p=>p
 const P={};
 P.dashboard=async()=>{
   $("#view").innerHTML=`<div class="hero"><h1>Welcome back, ${esc(S.user.name)}!</h1><p>${own()?"All branches · ":""}EBMS-jibu</p></div>
+  <div class="grid row"><div class="card"><h3>Revenue vs Costs (6 months)</h3><canvas id="ch" height="150"></canvas></div><div class="card"><h3>Alerts</h3><div id="al"></div><h3 style="margin-top:14px">Recent Activities</h3><div id="ac"></div></div></div>
   <div class="card flt"><select id="fp"><option value="">All products</option>${opts(S.products,"product_id","name")}</select><select id="fc"><option value="">All categories</option>${opts(S.cats,"name","name")}</select>${own()?`<select id="fb"><option value="">All branches</option>${opts(S.branches,"branch_id","name")}</select>`:""}<input type="date" id="ff"><input type="date" id="ft"><button class="btn p" id="fg">Apply</button></div>
-  <div class="grid stats" id="kp"></div><div class="grid row"><div class="card"><h3>Revenue vs Costs (6 months)</h3><canvas id="ch" height="150"></canvas></div><div class="card"><h3>Alerts</h3><div id="al"></div><h3 style="margin-top:14px">Recent Activities</h3><div id="ac"></div></div></div>${own()?'<div class="card"><h3>Branch comparison</h3><div id="bb"></div></div>':""}`;
+  <div class="grid stats" id="kp"></div>${own()?'<div class="card"><h3>Branch comparison</h3><div id="bb"></div></div>':""}`;
   chart=null;
   const paint=async()=>{const d=await dashData();
     const k=[["Revenue",R(d.revenue)],["Operating costs",R(d.costs)],["FNF cost",R(d.fnf)],["Salaries",R(d.salaries)],["Net profit",R(d.profit)],["Sales today",R(d.todaySales)],["Water used",N(d.m3)+" m³"],["Unpaid FNF",R(d.unpaidFnf)],["Unpaid salaries",R(d.unpaidSalaries)],["Returned (replaced free)",R(d.returns)],["Water lost",N(d.lostLitres)+" L"],["Water lost cost",R(d.lostCost)],["Returned water cost",R(d.returnCost)],["Stock units",N(d.stock)],["Receivables",R(d.receivables)],["Branches",d.branches]];
