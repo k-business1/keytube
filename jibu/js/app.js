@@ -13,12 +13,8 @@ const tbl=(cols,rows)=>(cols=cols.filter(c=>c[1]!=="Branch"||(S.user&&S.user.rol
 let quiet=false,pending=0;
 document.head.insertAdjacentHTML("beforeend",`<style>
 @keyframes spinLogo{to{transform:rotate(360deg)}}
-@keyframes orbitLogo{
-  0%{transform:rotate(0deg) translateX(6px) rotate(0deg)}
-  100%{transform:rotate(360deg) translateX(6px) rotate(-360deg)}
-}
 @keyframes barSlide{0%{background-position:200% 0}100%{background-position:-200% 0}}
-#loader img{width:64px;height:64px;object-fit:contain;animation:orbitLogo 1.8s linear infinite}
+#loader img{width:64px;height:64px;object-fit:contain;animation:spinLogo 1.2s linear infinite;transform-origin:center center}
 #busy{position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;pointer-events:none;background:linear-gradient(90deg,#0b2a6f 0%,#1763f6 40%,#38bdf8 50%,#1763f6 60%,#0b2a6f 100%);background-size:200% 100%;animation:barSlide 1.1s linear infinite;box-shadow:0 1px 6px rgba(23,99,246,.35)}
 #busy[hidden]{display:none}
 #busy-pill{position:fixed;bottom:18px;right:18px;z-index:9998;display:inline-flex;align-items:center;gap:9px;padding:7px 14px 7px 10px;border-radius:999px;background:#ffffff;color:#0b2a6f;border:1px solid #dce6f9;font-size:12.5px;font-weight:600;letter-spacing:.2px;box-shadow:0 8px 22px rgba(11,42,111,.14);pointer-events:none}
