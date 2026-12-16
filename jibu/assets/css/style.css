@@ -837,3 +837,99 @@ nav.bt {
     overflow: visible;
   }
 }
+/* =========================================
+   EBMS-JIBU MOBILE BOTTOM NAVIGATION
+   Blue SVG Icon Design
+========================================= */
+
+#bt {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+
+  height: calc(64px + env(safe-area-inset-bottom, 0px));
+  padding: 0 12px env(safe-area-inset-bottom, 0px);
+
+  background: #ffffff;
+  border-top: 1px solid #e5eaf2;
+  box-shadow: 0 -4px 18px rgba(11, 42, 111, 0.08);
+}
+
+#bt a {
+  flex: 1;
+  height: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #1763f6;
+  text-decoration: none;
+
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+
+  transition: background 0.2s ease,
+              transform 0.2s ease;
+}
+
+#bt a svg {
+  display: block;
+
+  width: 25px;
+  height: 25px;
+
+  fill: none;
+  stroke: #1763f6;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  transition: transform 0.2s ease;
+}
+
+#bt a.on {
+  color: #1763f6;
+  background: #f0f5ff;
+}
+
+#bt a.on svg {
+  stroke: #1763f6;
+  stroke-width: 2.3;
+  transform: translateY(-2px);
+}
+
+#bt a.on::before {
+  content: "";
+
+  position: absolute;
+  top: 0;
+
+  width: 26px;
+  height: 3px;
+
+  background: #1763f6;
+  border-radius: 0 0 5px 5px;
+}
+
+#bt a:active svg {
+  transform: scale(0.88);
+}
+
+@media (min-width: 821px) {
+  #bt {
+    display: none !important;
+  }
+}
+
+@media (max-width: 820px) {
+  body {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+}
