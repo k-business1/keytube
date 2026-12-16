@@ -630,14 +630,14 @@ tbody tr:hover {
 
 .toast {
   position: fixed;
-  bottom: 80px;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
   background: var(--navy);
   color: #fff;
   padding: 12px 20px;
   border-radius: var(--radius-md);
-  z-index: 100;
+  z-index: 1100;
   font-size: 14px;
   font-weight: 500;
   box-shadow: 0 10px 25px rgba(11, 42, 111, 0.25);
@@ -786,36 +786,8 @@ nav.bt {
     font-size: 22px;
   }
 
-  nav.bt {
-    display: flex;
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: #fff;
-    border-top: 1px solid var(--bd);
-    justify-content: space-around;
-    padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px));
-    z-index: 40;
-    box-shadow: 0 -4px 16px rgba(11, 42, 111, 0.05);
-  }
-
-  nav.bt a {
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--mut);
-    text-align: center;
-    cursor: pointer;
-    text-decoration: none;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
-  }
-
-  nav.bt a.on {
-    color: var(--blue);
-    font-weight: 700;
+  body {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -837,6 +809,7 @@ nav.bt {
     overflow: visible;
   }
 }
+
 /* =========================================
    EBMS-JIBU MOBILE BOTTOM NAVIGATION
    Blue SVG Icon Design
@@ -925,11 +898,5 @@ nav.bt {
 @media (min-width: 821px) {
   #bt {
     display: none !important;
-  }
-}
-
-@media (max-width: 820px) {
-  body {
-    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
   }
 }
