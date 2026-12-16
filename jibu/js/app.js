@@ -199,5 +199,9 @@ document.addEventListener("click",e=>{
   if(outside){e.preventDefault();e.stopPropagation()}
   if(outside||e.target.closest("a,#close"))a.classList.remove("open");
 },true);
-
+// Phones: go full screen on tap (browsers do not allow it without a tap)
+// Keep touch listener without triggering fullscreen (preserves OS status bar)
+document.addEventListener("click", () => {
+  // Intentionally disabled: standalone PWA mode handles hiding Chrome's UI
+}, true);
 
