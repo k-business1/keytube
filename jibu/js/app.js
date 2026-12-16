@@ -21,7 +21,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 #busy-pill[hidden]{display:none}
 #busy-pill .orbit-track{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#f2f6ff}
 #busy-pill img{width:16px;height:16px;object-fit:contain;animation:spinLogo 1s linear infinite}
-@media(max-width:820px){#busy-pill{bottom:68px;right:12px}}
+@media(max-width:820px){#busy-pill{bottom:80px;right:12px}}
 </style>`);
 document.body.insertAdjacentHTML("beforeend",'<div id="busy" hidden></div><div id="busy-pill" hidden><span class="orbit-track"><img src="assets/images/logo.png" alt=""></span><span>Syncing...</span></div>');
 const _call=API.call.bind(API);
@@ -162,43 +162,47 @@ window.stmt=id=>{const r=_st[id],w=window.open("","_blank"),row=(a,b)=>`<tr><td>
  w.document.write(`<html><head><title>FNF Statement</title><style>body{font-family:sans-serif;padding:30px;max-width:640px;margin:auto}td{padding:7px 0;border-bottom:1px solid #ddd}table{width:100%}</style></head><body><h2>EBMS-jibu — FNF Statement</h2><p>Payable to JIBU Industry · ${esc(String(r.month).slice(0,7))}</p><table>${row("Branch",esc(nm(S.branches,"branch_id",r.branch_id)))}${row("Previous reading",N(r.prev_reading)+" m³")}${row("Current reading",N(r.curr_reading)+" m³")}${row("Consumption",N(r.m3)+" m³")}${row("Average price per m³",R(r.price))}${row("<b>Total FNF payable</b>","<b>"+R(r.payable)+"</b>")}${row("Payments made",R(r.paid))}${row("Outstanding balance",R(r.payable-r.paid))}${row("Status",esc(r.status))}</table><script>print()<\/script></body></html>`);w.document.close()};
 const _inv=P.inventory;P.inventory=async()=>{await _inv();if(own())await section({t:"Transfer stock between branches",act:"transfer",bt:"Transfer",f:[["from_branch","From","select",opts(S.branches,"branch_id","name")],["to_branch","To","select",opts(S.branches,"branch_id","name")],["product_id","Product","select",prodOpt()],["quantity","Quantity","number"]]})};
 const _fin=P.finance;P.finance=async()=>{await _fin();await section({t:"Record Other Income",branch:1,sheet:"OtherIncome",f:[["description","Description","text"],["amount","Amount (RWF)","number"],["date","Date","date",todayS()]],list:"OtherIncome",cols:()=>[["date","Date",r=>esc(String(r.date).slice(0,10))],["b","Branch",bn],["description","Description"],["amount","Amount",r=>R(r.amount)]]})};
-function go() {
+
+// ---- Bottom navigation SVG icons ----
+const IC={
+  dashboard:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/>',
+  branches:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  sales:'<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H5"/>',
+  salesreturns:'<path d="M3 10h11a6 6 0 0 1 0 12h-2M3 10l5-5M3 10l5 5"/>',
+  waterloss:'<path d="M12 2.7l5.7 5.7a8 8 0 1 1-11.4 0z"/>',
+  production:'<path d="M12 2.7l5.7 5.7a8 8 0 1 1-11.4 0z"/>',
+  readings:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  fnf:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+  expenses:'<rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/>',
+  employees:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>',
+  salaries:'<path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+  inventory:'<path d="M21 16V8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 7L12 12l8.7-5M12 22V12"/>',
+  finance:'<path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+  reports:'<path d="M18 20V10M12 20V4M6 20v-6"/>',
+  users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>',
+  settings:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  audit:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+  more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'
+};
+const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]||'<circle cx="12" cy="12" r="9"/>'}</svg>`;
+const shortLbl=s=>esc(String(s).split(/[ \/]/)[0]);
+
+function go(){
   clearInterval(poll);
-  const m = menu(),
-        p = (location.hash || "#").slice(1),
-        page = m.some(x => x[0] === p) ? p : m[0][0];
-
-  $("#ttl").textContent = nm(m, 0, page, 1);
-  $("#view").innerHTML = "";
-  $("#menu").innerHTML = m.map(x =>
-    `<a href="#${x[0]}" class="${x[0] === page ? "on" : ""}">${x[1]}</a>`
-  ).join("");
-
-  // Bottom navigation SVG icons
-  const icons = {
-    dashboard: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>`,
-    branches: `<svg viewBox="0 0 24 24"><path d="M6 3v18M6 7h12M18 7v5M6 17h12"/><circle cx="6" cy="3" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="18" cy="17" r="2"/></svg>`,
-    sales: `<svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H5"/></svg>`,
-    salesreturns: `<svg viewBox="0 0 24 24"><path d="M3 10h11a6 6 0 0 1 0 12h-2M3 10l5-5M3 10l5 5"/></svg>`
-  };
-  const fallbackIcon = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>`;
-  const escAttr = s => String(s ?? "").replace(/"/g, "&quot;");
-
-  const bt = $("#bt");
-  if (bt) {
-    bt.hidden = false;
-    bt.innerHTML = m.slice(0, 4).map(x => {
-      const key = String(x[0] || "").toLowerCase().trim();
-      const label = escAttr(x[1]);
-      const svg = icons[key] || fallbackIcon;
-      return `<a href="#${x[0]}" class="${x[0] === page ? "on" : ""}" aria-label="${label}" title="${label}">${svg}</a>`;
-    }).join("");
+  const m=menu(),p=(location.hash||"#").slice(1),page=m.some(x=>x[0]===p)?p:m[0][0];
+  $("#ttl").textContent=nm(m,0,page,1);
+  $("#view").innerHTML="";
+  $("#menu").innerHTML=m.map(x=>`<a href="#${x[0]}" class="${x[0]===page?"on":""}">${x[1]}</a>`).join("");
+  const bt=$("#bt");
+  if(bt){
+    bt.hidden=false;
+    bt.innerHTML=m.slice(0,4).map(x=>`<a href="#${x[0]}" class="${x[0]===page?"on":""}" aria-label="${esc(x[1])}">${svg(x[0])}<span>${shortLbl(x[1])}</span></a>`).join("")
+      +`<a href="javascript:void(0)" id="btmore" aria-label="More">${svg("more")}<span>More</span></a>`;
+    $("#btmore").onclick=e=>{e.preventDefault();e.stopPropagation();$("aside").classList.add("open")};
   }
-
   $("aside").classList.remove("open");
-  Promise.resolve(P[page]()).catch(e => toast(e.message, 1));
-} 
-Promise.resolve(P[page]()).catch(e=>toast(e.message,1));}
+  Promise.resolve(P[page]()).catch(e=>toast(e.message,1));
+}
 async function enter(){
   const l=await API.call("lookups");S=l;$("#login").hidden=true;$("#app").hidden=false;$("#bt").hidden=false;$("#av").textContent=(S.user.name||"U")[0].toUpperCase();go();
 }
@@ -227,14 +231,8 @@ document.addEventListener("click",e=>{
 // Close the mobile menu: ✕ button, any menu link, or a tap outside it
 document.addEventListener("click",e=>{
   const a=$("aside");
-  if(!a.classList.contains("open")||e.target.closest("#ham"))return;
+  if(!a.classList.contains("open")||e.target.closest("#ham")||e.target.closest("#btmore"))return;
   const outside=!a.contains(e.target);
   if(outside){e.preventDefault();e.stopPropagation()}
   if(outside||e.target.closest("a,#close"))a.classList.remove("open");
 },true);
-// Phones: go full screen on tap (browsers do not allow it without a tap)
-// Keep touch listener without triggering fullscreen (preserves OS status bar)
-document.addEventListener("click", () => {
-  // Intentionally disabled: standalone PWA mode handles hiding Chrome's UI
-}, true);
-
