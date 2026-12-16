@@ -162,9 +162,7 @@ window.stmt=id=>{const r=_st[id],w=window.open("","_blank"),row=(a,b)=>`<tr><td>
  w.document.write(`<html><head><title>FNF Statement</title><style>body{font-family:sans-serif;padding:30px;max-width:640px;margin:auto}td{padding:7px 0;border-bottom:1px solid #ddd}table{width:100%}</style></head><body><h2>EBMS-jibu — FNF Statement</h2><p>Payable to JIBU Industry · ${esc(String(r.month).slice(0,7))}</p><table>${row("Branch",esc(nm(S.branches,"branch_id",r.branch_id)))}${row("Previous reading",N(r.prev_reading)+" m³")}${row("Current reading",N(r.curr_reading)+" m³")}${row("Consumption",N(r.m3)+" m³")}${row("Average price per m³",R(r.price))}${row("<b>Total FNF payable</b>","<b>"+R(r.payable)+"</b>")}${row("Payments made",R(r.paid))}${row("Outstanding balance",R(r.payable-r.paid))}${row("Status",esc(r.status))}</table><script>print()<\/script></body></html>`);w.document.close()};
 const _inv=P.inventory;P.inventory=async()=>{await _inv();if(own())await section({t:"Transfer stock between branches",act:"transfer",bt:"Transfer",f:[["from_branch","From","select",opts(S.branches,"branch_id","name")],["to_branch","To","select",opts(S.branches,"branch_id","name")],["product_id","Product","select",prodOpt()],["quantity","Quantity","number"]]})};
 const _fin=P.finance;P.finance=async()=>{await _fin();await section({t:"Record Other Income",branch:1,sheet:"OtherIncome",f:[["description","Description","text"],["amount","Amount (RWF)","number"],["date","Date","date",todayS()]],list:"OtherIncome",cols:()=>[["date","Date",r=>esc(String(r.date).slice(0,10))],["b","Branch",bn],["description","Description"],["amount","Amount",r=>R(r.amount)]]})};
-function go(){clearInterval(poll);const m=menu(),p=(location.hash||"#").slice(1),page=m.some(x=>x[0]===p)?p:m[0][0];
-  $("#ttl").textContent=nm(m,0,page,1);$("#view").innerHTML="";$("#menu").innerHTML=m.map(x=>`<a href="#${x[0]}" class="${x[0]===page?"on":""}">${x[1]}</a>`).join("");
- function go() {
+function go() {
   clearInterval(poll);
   const m = menu(),
         p = (location.hash || "#").slice(1),
@@ -175,6 +173,29 @@ function go(){clearInterval(poll);const m=menu(),p=(location.hash||"#").slice(1)
   $("#menu").innerHTML = m.map(x =>
     `<a href="#${x[0]}" class="${x[0] === page ? "on" : ""}">${x[1]}</a>`
   ).join("");
+
+  // Bottom navigation SVG icons
+  const icons = {
+    dashboard: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>`,
+    branches: `<svg viewBox="0 0 24 24"><path d="M6 3v18M6 7h12M18 7v5M6 17h12"/><circle cx="6" cy="3" r="2"/><circle cx="18" cy="7" r="2"/><circle cx="18" cy="17" r="2"/></svg>`,
+    sales: `<svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H5"/></svg>`,
+    salesreturns: `<svg viewBox="0 0 24 24"><path d="M3 10h11a6 6 0 0 1 0 12h-2M3 10l5-5M3 10l5 5"/></svg>`
+  };
+  const fallbackIcon = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>`;
+
+  const bt = $("#bt");
+  if (bt) {
+    bt.hidden = false;
+    bt.innerHTML = m.slice(0, 4).map(x => {
+      const key = String(x[0] || "").toLowerCase().trim();
+      const svg = icons[key] || fallbackIcon;
+      return `<a href="#${x[0]}" class="${x[0] === page ? "on" : ""}" aria-label="${x[1]}" title="${x[1]}">${svg}</a>`;
+    }).join("");
+  }
+
+  $("aside").classList.remove("open");
+  Promise.resolve(P[page]()).catch(e => toast(e.message, 1));
+}
 
   // Bottom navigation SVG icons
   const icons = {
