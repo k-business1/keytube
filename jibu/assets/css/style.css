@@ -30,6 +30,7 @@ body {
   width: 100%;
   min-height: 100dvh;
   overflow-x: hidden;
+  background-color: #ffffff;
 }
 
 [hidden] {
@@ -756,6 +757,9 @@ nav.bt {
     gap: 10px;
     margin: 0 -16px 14px;
     padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+    background: #ffffff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .hero {
