@@ -4,8 +4,8 @@
   "short_name": "EBMS-jibu",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
-  "display_override": ["standalone"],
+  "display": "minimal-ui",
+  "display_override": ["minimal-ui"],
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "icons": [
