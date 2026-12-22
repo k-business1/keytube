@@ -124,7 +124,7 @@ P.fnf=async()=>{
 };
 window.payFnf=(id,o)=>{const a=prompt("Amount to pay (outstanding "+Math.round(o)+")",Math.round(o));if(a)act(async()=>{await API.call("fnfPay",{statement_id:id,amount:a,method:prompt("Method","Cash")||"Cash",reference:prompt("Reference","")||""});toast("Payment recorded");go()})};
 P.branches=()=>section({t:"Branches",sheet:"Branches",f:[["name","Branch name","text"],["location","Location","text"]],list:"Branches",cols:()=>[["name","Name"],["location","Location"],["status","Status"],["x","",tgl("Branches","branch_id")]]});
-P.users=()=>section({t:"Users & Permissions",branch:1,sheet:"Users",f:[["name","Full name","text"],["username","Username","text"],["password","Password (min 8)","password"],["role","Role","select","<option value='manager'>Branch manager</option><option value='operator'>Sales operator</option><option value='owner'>Owner</option>"]],list:"Users",cols:()=>[["name","Name"],["username","Username"],["role","Role"],["b","Branch",r=>r.branch_id?bn(r):"All"],["status","Status"],["x","",tgl("Users","user_id")]]});
+P.users=()=>section({t:"Users & Permissions",branch:1,sheet:"Users",f:[["name","Full name","text"],["username","Username","text"],["password","Password (min 8)","password"],["role","Role","select","<option value='manager'>Branch manager</option><option value='operator'>Sales operator</option>"]],list:"Users",cols:()=>[["name","Name"],["username","Username"],["role","Role"],["b","Branch",r=>r.branch_id?bn(r):"All"],["status","Status"],["x","",tgl("Users","user_id")]]});
 P.settings=async()=>{
   await section({t:"Products (water & empty bottles)",sheet:"Products",f:[["name","Name","text"],["category","Category","select","<option>Water</option><option>Empty Bottle</option>"],["volume_litres","Volume (litres)","number"]],list:"Products",cols:()=>[["name","Name"],["category","Category"],["volume_litres","Litres"],["status","Status"],["x","",tgl("Products","product_id")]]});
   await section({t:"Selling Prices",branch:"opt",sheet:"Prices",f:[["product_id","Product","select",prodOpt()],["price","Price (RWF)","number"],["effective_date","Effective date","date",todayS()]],list:"Prices",cols:()=>[["p","Product",r=>esc(nm(S.products,"product_id",r.product_id))],["b","Branch",r=>r.branch_id?bn(r):"All branches"],["price","Price",r=>R(r.price)],["effective_date","From",r=>esc(String(r.effective_date).slice(0,10))]]});
@@ -235,4 +235,11 @@ document.addEventListener("click",e=>{
   const outside=!a.contains(e.target);
   if(outside){e.preventDefault();e.stopPropagation()}
   if(outside||e.target.closest("a,#close"))a.classList.remove("open");
+},true);
+
+// Phones: go full screen on tap (browsers do not allow it without a tap)
+document.addEventListener("click",()=>{
+  const d=document.documentElement;
+  if(matchMedia("(pointer: coarse) and (max-width: 820px)").matches&&!document.fullscreenElement&&d.requestFullscreen)
+    d.requestFullscreen().catch(()=>{});
 },true);
