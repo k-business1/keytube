@@ -21,8 +21,8 @@ body{font-family:'Inter',system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",R
 
 /* App Shell */
 .app{display:grid;grid-template-columns:240px minmax(0,1fr);height:100dvh;overflow:hidden}
-aside{background:linear-gradient(180deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:20px 14px;display:flex;flex-direction:column;gap:6px;height:100dvh;overflow-y:auto;border-right:1px solid rgba(255,255,255,.05)}
-.brand{display:flex;align-items:center;gap:12px;background:#fff;color:var(--navy);padding:12px;border-radius:var(--radius-md);margin-bottom:18px;flex-shrink:0;box-shadow:0 4px 12px rgba(11,42,111,.08)}
+aside{background:linear-gradient(180deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;padding:0 14px 20px;display:flex;flex-direction:column;gap:6px;height:100dvh;overflow-y:auto;border-right:1px solid rgba(255,255,255,.05)}
+.brand{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;background:#fff;color:var(--navy);padding:12px;border-radius:var(--radius-md);margin:20px 0 14px;flex-shrink:0;box-shadow:0 6px 16px rgba(11,42,111,.22)}
 .brand img{width:36px;height:36px;object-fit:contain;flex-shrink:0}
 .brand b{font-size:16px;font-weight:700;letter-spacing:-.01em;display:block;line-height:1.2}
 .brand small{font-size:10px;color:var(--mut);font-weight:500}
@@ -118,7 +118,6 @@ nav.bt{display:none}
   .stats{grid-template-columns:1fr 1fr}
   .row,.two{grid-template-columns:1fr}
   .hero h1{font-size:22px}
-  body{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 }
 
 /* Print */
@@ -132,7 +131,7 @@ nav.bt{display:none}
 ========================================= */
 #bt{position:fixed;left:0;right:0;bottom:0;z-index:1000;display:flex;align-items:stretch;justify-content:space-around;height:calc(64px + env(safe-area-inset-bottom,0px));padding:0 6px env(safe-area-inset-bottom,0px);background:#fff;border-top:1px solid #e5eaf2;box-shadow:0 -4px 18px rgba(11,42,111,.08)}
 #bt a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#64708f;text-decoration:none;position:relative;-webkit-tap-highlight-color:transparent;transition:background .2s ease,color .2s ease}
-#bt a svg{display:block;width:23px;height:23px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease}
+#bt a svg{display:block;width:23px;height:23px;flex-shrink:0;fill:none;stroke:#1763f6;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease}
 #bt a span{font-size:10.5px;font-weight:600;line-height:1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #bt a.on{color:#1763f6;background:#f0f5ff}
 #bt a.on svg{stroke-width:2.3;transform:translateY(-1px)}
