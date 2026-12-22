@@ -8,7 +8,7 @@
   "scope": "/jibu/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0C33CC",
+  "background_color": "#ffffff",
   "theme_color": "#0b2a6f",
   "categories": [
     "business",
@@ -22,13 +22,13 @@
       "purpose": "any"
     },
     {
-      "src": "assets/images/logo.png",
+      "src": "assets/images/icon-192.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "assets/images/logo.png",
+      "src": "assets/images/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
