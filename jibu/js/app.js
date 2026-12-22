@@ -237,9 +237,62 @@ document.addEventListener("click",e=>{
   if(outside||e.target.closest("a,#close"))a.classList.remove("open");
 },true);
 
-// Phones: go full screen on tap (browsers do not allow it without a tap)
-document.addEventListener("click",()=>{
-  const d=document.documentElement;
-  if(matchMedia("(pointer: coarse) and (max-width: 820px)").matches&&!document.fullscreenElement&&d.requestFullscreen)
-    d.requestFullscreen().catch(()=>{});
-},true);
+// App-level full-screen intent & PWA standalone handling (no random tap-to-fullscreen)
+const AppDisplay = (() => {
+  const isStandalone = () =>
+    matchMedia("(display-mode: fullscreen)").matches ||
+    matchMedia("(display-mode: standalone)").matches ||
+    navigator.standalone === true;
+
+  const syncState = () => {
+    const active = Boolean(document.fullscreenElement) || isStandalone();
+    document.documentElement.dataset.appDisplay = document.fullscreenElement
+      ? "fullscreen"
+      : isStandalone()
+        ? "standalone"
+        : "browser";
+    document.documentElement.classList.toggle("app-fullscreen", active);
+  };
+
+  async function requestAppFullscreen() {
+    const root = document.documentElement;
+    if (document.fullscreenElement || isStandalone()) {
+      syncState();
+      return true;
+    }
+    if (!root.requestFullscreen) return false;
+    try {
+      await root.requestFullscreen({ navigationUI: "hide" });
+      syncState();
+      return true;
+    } catch {
+      try {
+        await root.requestFullscreen();
+        syncState();
+        return true;
+      } catch {
+        return false;
+      }
+    }
+  }
+
+  document.addEventListener("fullscreenchange", syncState);
+  window.addEventListener("appinstalled", () => {
+    syncState();
+    requestAppFullscreen();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) syncState();
+  });
+  matchMedia("(display-mode: standalone)").addEventListener?.("change", syncState);
+  matchMedia("(display-mode: fullscreen)").addEventListener?.("change", syncState);
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", syncState, { once: true });
+  } else {
+    syncState();
+  }
+
+  return { isStandalone, requestAppFullscreen, syncState };
+})();
+window.requestAppFullscreen = AppDisplay.requestAppFullscreen;
