@@ -1,29 +1,16 @@
 {
-
-"id": "/ebms-jibu-v2",
-
-"name": "EBMS-jibu",
-
-"short_name": "EBMS-jibu",
-
-"start_url": "./",
-
-"scope": "./",
-
-"display": "standalone",
-
-"display_override": ["standalone"],
-
-"background_color": "#ffffff",
-
-"theme_color": "#ffffff",
-
-"icons": [
-
-{"src": "assets/images/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-
-{"src": "assets/images/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
-
-]
-
+  "id": "/jibu/",
+  "name": "EBMS-jibu",
+  "short_name": "EBMS-jibu",
+  "start_url": "/jibu/",
+  "scope": "/jibu/",
+  "display": "standalone",
+  "display_override": ["standalone"],
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/jibu/assets/images/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/jibu/assets/images/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/jibu/assets/images/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }
