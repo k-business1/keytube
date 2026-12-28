@@ -138,3 +138,36 @@ nav.bt{display:none}
 #bt a.on::before{content:"";position:absolute;top:0;width:26px;height:3px;background:#1763f6;border-radius:0 0 5px 5px}
 #bt a:active svg{transform:scale(.88)}
 @media (min-width:821px){#bt{display:none!important}}
+/* Custom scrollbar: hidden by default */
+aside,
+main {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+aside::-webkit-scrollbar,
+main::-webkit-scrollbar {
+  width: 6px;
+}
+
+aside::-webkit-scrollbar-track,
+main::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+aside::-webkit-scrollbar-thumb,
+main::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  border-radius: 999px;
+}
+
+/* Visible blue scrollbar ONLY while scrolling */
+aside.scrolling,
+main.scrolling {
+  scrollbar-color: var(--blue) transparent;
+}
+
+aside.scrolling::-webkit-scrollbar-thumb,
+main.scrolling::-webkit-scrollbar-thumb {
+  background-color: var(--blue);
+}
