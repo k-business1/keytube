@@ -344,3 +344,13 @@ section=cfg=>{
     return a;
   }}));
 };
+document.querySelectorAll('aside, main').forEach((el) => {
+  let scrollTimer;
+  el.addEventListener('scroll', () => {
+    el.classList.add('scrolling');
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => {
+      el.classList.remove('scrolling');
+    }, 800); // hides 0.8s after scrolling stops
+  }, { passive: true });
+});
