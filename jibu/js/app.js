@@ -296,3 +296,51 @@ const AppDisplay = (() => {
   return { isStandalone, requestAppFullscreen, syncState };
 })();
 window.requestAppFullscreen = AppDisplay.requestAppFullscreen;
+// ===== Salary changes: paste at the very BOTTOM of app.js =====
+P.salaries=async()=>{
+  $("#view").innerHTML=`<div class="card"><h3>Salary Obligations</h3><div class="msg">Only finished pay periods are listed.</div><button class="btn p" id="sg">Generate salaries</button></div><div class="card"><h3>Not paid yet</h3><div id="su"></div></div><div class="card"><h3>All salary records</h3><div id="sl"></div></div>`;
+  const day=x=>String(x||"").slice(0,10);
+  const period=r=>{const p=day(r.period),d=day(r.due_date);
+    // daily / weekly periods end the day before the due date
+    return esc(d&&p.length===10&&(new Date(d)-new Date(p))===864e5?p:p.slice(0,7))};
+  let byId={};
+  const load=async()=>{
+    const rows=await API.call("list",{sheet:"SalaryRecords"});
+    byId={};rows.forEach(r=>byId[r.salary_id]=r);window._sal=byId;
+    const owed={};
+    rows.filter(r=>r.amount-r.paid>0.001).forEach(r=>{
+      const o=owed[r.employee_id]||(owed[r.employee_id]={name:r.employee_name,sum:0});
+      o.sum+=r.amount-r.paid;
+    });
+    const names=Object.values(owed);
+    $("#su").innerHTML=names.map(o=>`<div class="al">${esc(o.name)} is not paid: ${R(o.sum)}</div>`).join("")||'<div class="msg">Everyone is paid.</div>';
+    $("#sl").innerHTML=tbl([["period","Period",period],["due_date","Due date",r=>esc(day(r.due_date))||"—"],["employee_name","Employee"],["b","Branch",bn],["amount","Amount",r=>R(r.amount)],["paid","Paid",r=>R(r.paid)],["status","Status"],
+      ["y","",r=>`<button class="btn sm noprint" onclick="salStmt('${r.salary_id}')">Statement</button>`],
+      ["x","",r=>r.status==="Paid"?"":`<button class="btn sm" onclick="paySal('${r.salary_id}',${r.amount-r.paid})">Pay</button>`]],rows);
+    return names;
+  };
+  $("#sg").onclick=()=>act(async()=>{
+    const r=await API.call("salGen",{});
+    const names=await load();
+    toast(names.length?"Not paid: "+names.map(o=>o.name).join(", "):"Generated "+r.created+". Everyone is paid.",names.length?1:0);
+  });
+  await load();
+};
+window.salStmt=id=>{
+  const r=window._sal[id],w=window.open("","_blank");if(!w)return toast("Allow pop-ups to see the statement",1);
+  const row=(a,b)=>`<tr><td>${a}</td><td style="text-align:right">${b}</td></tr>`;
+  w.document.write(`<html><head><title>Salary Statement</title><style>body{font-family:sans-serif;padding:30px;max-width:640px;margin:auto}td{padding:7px 0;border-bottom:1px solid #ddd}table{width:100%}</style></head><body><h2>EBMS-jibu — Salary Statement</h2><table>${row("Employee",esc(r.employee_name))}${row("Branch",esc(nm(S.branches,"branch_id",r.branch_id)))}${row("Due date",esc(String(r.due_date||r.period||"").slice(0,10)))}${row("<b>Salary</b>","<b>"+R(r.amount)+"</b>")}${row("Paid",R(r.paid))}${row("Outstanding balance",R(r.amount-r.paid))}${row("Status",esc(r.status))}</table><script>print()<\/script></body></html>`);
+  w.document.close();
+};
+
+// ---- FNF page: its Statement button ----
+const _sectionBase=section;
+section=cfg=>{
+  if(cfg.list!=="FNFStatements")return _sectionBase(cfg);
+  const cols=cfg.cols;
+  return _sectionBase(Object.assign({},cfg,{cols:()=>{
+    const a=cols();
+    if(!a.some(c=>c[0]==="y"))a.splice(a.length-1,0,["y","",r=>{window._st=window._st||{};window._st[r.statement_id]=r;return `<button class="btn sm noprint" onclick="stmt('${r.statement_id}')">Statement</button>`}]);
+    return a;
+  }}));
+};
