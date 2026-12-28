@@ -354,3 +354,45 @@ document.querySelectorAll('aside, main').forEach((el) => {
     }, 800); // hides 0.8s after scrolling stops
   }, { passive: true });
 });
+// ===== Colourful dashboard cards: paste at the very BOTTOM of app.js =====
+(()=>{
+  document.head.insertAdjacentHTML("beforeend",`<style>
+.stats .card.stat[data-k]{--c:#1763f6;position:relative;overflow:hidden;border:0;border-left:6px solid var(--c);min-height:150px;padding:16px 14px 20px;justify-content:flex-start;gap:6px;background-color:#fff;background-repeat:no-repeat;background-position:bottom;background-size:100% 46px}
+.stat[data-k] .hd{display:flex;align-items:center;gap:10px;position:relative}
+.stat[data-k] .ic{width:44px;height:44px;border-radius:50%;background:var(--c);display:grid;place-items:center;flex-shrink:0}
+.stat[data-k] .ic svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stat[data-k] small{text-transform:none;letter-spacing:0;font-size:14px;line-height:1.25;color:#2b3f6e;min-width:0}
+.stat[data-k]>b{position:relative;text-align:center;font-size:clamp(20px,2.4vw,30px);line-height:1.15;margin:auto 0}
+@media(max-width:820px){
+  .stats .card.stat[data-k]{padding:12px 8px 18px;min-height:132px}
+  .stat[data-k] .hd{gap:7px}
+  .stat[data-k] .ic{width:34px;height:34px}
+  .stat[data-k] .ic svg{width:18px;height:18px}
+  .stat[data-k] small{font-size:12px}
+}
+</style>`);
+  const I=Object.assign({},IC,{
+    coins:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.300 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.300 8-3"/>',
+    minus:'<path d="M5 12h14"/>'
+  });
+  const K={
+    "Revenue":["#10a84a","reports"],"Operating costs":["#ff9500","coins"],"FNF cost":["#27a329","salaries"],"Salaries":["#147ad6","employees"],
+    "Net profit":["#10a84a","reports"],"Sales today":["#0a84ff","sales"],"Water used":["#00b4d8","waterloss"],"Unpaid FNF":["#7c3aed","fnf"],
+    "Unpaid salaries":["#0b4a92","coins"],"Returned (replaced free)":["#7c3aed","salesreturns"],"Water lost":["#0a84ff","waterloss"],"Water lost cost":["#0a9ea4","coins"],
+    "Returned water cost":["#0a9ea4","coins"],"Stock units":["#147ad6","inventory"],"Receivables":["#ff9500","expenses"],"Branches":["#0b4a92","branches"]
+  };
+  const paint=()=>document.querySelectorAll(".stat:not([data-k])").forEach(card=>{
+    const s=card.querySelector("small"),v=card.querySelector("b");if(!s||!v)return;
+    const name=s.textContent.trim();
+    let [color,icon]=K[name]||["#1763f6","reports"];
+    if(name==="Net profit"&&v.textContent.trim().startsWith("-")){color="#e8302f";icon="minus"}
+    card.dataset.k=name;card.style.setProperty("--c",color);
+    const wave=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 50" preserveAspectRatio="none"><path d="M0 34C40 14 70 46 115 32S170 2 200 10V50H0Z" fill="${color}" fill-opacity=".13"/></svg>`;
+    card.style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(wave)}")`;
+    const hd=document.createElement("div");hd.className="hd";
+    hd.innerHTML=`<span class="ic"><svg viewBox="0 0 24 24">${I[icon]}</svg></span>`;
+    hd.append(s);card.prepend(hd);
+  });
+  new MutationObserver(paint).observe(document.body,{childList:true,subtree:true});
+  paint();
+})();
