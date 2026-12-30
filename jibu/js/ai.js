@@ -5,10 +5,10 @@
 #ai-fab{position:fixed;right:18px;bottom:70px;z-index:80;width:56px;height:56px;border-radius:50%;border:1px solid var(--bd);background:#fff;box-shadow:0 8px 22px rgba(11,42,111,.2);cursor:pointer;padding:9px;transition:transform .18s ease,box-shadow .18s ease}
 #ai-fab:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(11,42,111,.28)}
 #ai-fab img,.ai-head img{width:100%;height:100%;object-fit:contain}
-#ai{position:fixed;right:18px;bottom:70px;z-index:90;width:min(740px,calc(100vw - 36px));height:min(630px,calc(100dvh - 90px));display:flex;background:#fff;border:1px solid var(--bd);border-radius:18px;overflow:hidden;box-shadow:0 18px 50px rgba(11,42,111,.22)}
-#ai-side{width:215px;flex-shrink:0;border-right:1px solid var(--bd);background:var(--bg);overflow-y:auto;padding:10px;display:none;scrollbar-width:none;-ms-overflow-style:none}
+#ai{position:fixed;right:18px;bottom:70px;z-index:90;width:min(740px,calc(100vw - 36px));height:min(640px,calc(100dvh - 90px));display:flex;background:#fff;border:1px solid var(--bd);border-radius:22px;overflow:hidden;box-shadow:0 18px 50px rgba(11,42,111,.22)}
+#ai-side{width:220px;flex-shrink:0;border-right:1px solid var(--bd);background:var(--bg);overflow-y:auto;padding:10px;display:none;scrollbar-width:none;-ms-overflow-style:none}
 #ai.side #ai-side{display:block}
-#ai-side button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 10px;border-radius:9px;cursor:pointer;font-size:13px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .15s ease}
+#ai-side button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 10px;border-radius:10px;cursor:pointer;font-size:13px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .15s ease}
 #ai-side button:hover,#ai-side button.on{background:var(--blue-light);color:var(--navy);font-weight:600}
 .ai-main{flex:1;min-width:0;display:flex;flex-direction:column;background:#f8faff}
 .ai-head{display:flex;align-items:center;gap:8px;padding:11px 14px;background:#fff;border-bottom:1px solid var(--bd)}
@@ -17,7 +17,7 @@
 #ai-log::-webkit-scrollbar,#ai-side::-webkit-scrollbar{width:6px;height:6px}
 #ai-log::-webkit-scrollbar-track,#ai-side::-webkit-scrollbar-track{background:transparent}
 #ai-log::-webkit-scrollbar-thumb,#ai-side::-webkit-scrollbar-thumb{background:transparent;border-radius:999px}
-#ai-log.scrolling,#ai-side.scrolling{scrollbar-width:thin;scrollbar-color:var(--blue, #2563eb) transparent}
+#ai-log.scrolling,#ai-side.scrolling{scrollbar-width:thin;scrollbar-color:#2563eb transparent}
 #ai-log.scrolling::-webkit-scrollbar-thumb,#ai-side.scrolling::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3b82f6,#1d4ed8)}
 .ai-m{max-width:82%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.48}
 .ai-m.user{align-self:flex-end;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;border-bottom-right-radius:5px;box-shadow:0 4px 12px rgba(37,99,235,.22)}
@@ -27,21 +27,47 @@
 .ai-wait{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13px}
 .ai-wait img{width:24px;height:24px;animation:spinLogo 1s linear infinite}
 #ai-file{display:none}
-#ai-pick{font-size:12px;color:var(--navy);padding:0 14px 6px;display:flex;align-items:center;gap:8px}
+#ai-pick{font-size:12px;color:var(--navy);padding:0 16px 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #ai-pick:empty{display:none}
-.ai-chip{display:inline-flex;align-items:center;gap:6px;background:var(--blue-light,#eff6ff);border:1px solid #bfdbfe;border-radius:999px;padding:3px 10px}
+.ai-chip{display:inline-flex;align-items:center;gap:6px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:999px;padding:3px 10px}
 .ai-chip button{border:0;background:none;color:inherit;cursor:pointer;font-size:13px;line-height:1;padding:0}
-.ai-in-wrap{padding:10px 12px 12px;background:#fff;border-top:1px solid var(--bd)}
-.ai-in{display:flex;align-items:flex-end;gap:8px;background:#f8fafc;border:1px solid var(--bd);border-radius:16px;padding:6px 8px 6px 10px;transition:border-color .15s ease,box-shadow .15s ease}
-.ai-in:focus-within{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12);background:#fff}
-.ai-attach{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--mut);flex-shrink:0;transition:background .15s ease,color .15s ease}
-.ai-attach:hover{background:var(--blue-light,#eff6ff);color:#1d4ed8}
-.ai-in textarea{flex:1;min-width:0;max-height:130px;overflow-y:auto;resize:none;border:0;background:transparent;padding:7px 4px;font:inherit;font-size:14px;line-height:1.4;color:var(--tx);outline:none;scrollbar-width:none}
-#ai-send{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 15px;border:0;border-radius:11px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;font-size:13px;font-weight:600;cursor:pointer;flex-shrink:0;box-shadow:0 4px 12px rgba(37,99,235,.25);transition:transform .12s ease,opacity .15s ease}
-#ai-send:hover:not(:disabled){transform:translateY(-1px)}
-#ai-send:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
-#ai-send svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:820px){#ai{inset:0;width:100%;height:100dvh;border-radius:0}#ai-side{width:65%}#ai-fab{bottom:135px;right:12px}}
+.ai-in-wrap{padding:8px 14px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--bd)}
+.ai-pill{display:flex;align-items:center;gap:6px;min-height:52px;background:#fff;border:1px solid #dce3ee;border-radius:999px;padding:6px 8px 6px 10px;box-shadow:0 4px 16px rgba(15,23,42,.06);transition:border-color .15s ease,box-shadow .15s ease}
+.ai-pill:focus-within{border-color:#93c5fd;box-shadow:0 6px 20px rgba(37,99,235,.12)}
+.ai-plus{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#1f2937;flex-shrink:0;transition:background .15s ease}
+.ai-plus:hover{background:#f1f5f9}
+.ai-plus svg,.ai-mic svg,.ai-up svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ai-pill textarea{flex:1;min-width:0;height:36px;max-height:112px;overflow-y:auto;resize:none;border:0;background:transparent;padding:7px 4px;font:inherit;font-size:15px;line-height:22px;color:#111827;outline:none;scrollbar-width:none}
+.ai-pill textarea::placeholder{color:#374151}
+.ai-mode-wrap{position:relative;flex-shrink:0}
+.ai-mode{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:#1f2937;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+.ai-mode:hover{background:#f1f5f9}
+.ai-mode svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ai-menu{position:absolute;right:0;bottom:calc(100% + 8px);min-width:140px;background:#fff;border:1px solid #dce3ee;border-radius:14px;padding:4px;box-shadow:0 12px 28px rgba(15,23,42,.14);display:none;z-index:110}
+.ai-menu.open{display:block}
+.ai-menu button{display:flex;width:100%;align-items:center;justify-content:space-between;border:0;background:none;padding:8px 12px;border-radius:10px;font-size:13px;color:#111827;cursor:pointer}
+.ai-menu button:hover,.ai-menu button.on{background:#eff6ff;color:#1d4ed8;font-weight:600}
+.ai-mic{width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#374151;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background .15s ease,color .15s ease}
+.ai-mic:hover{background:#f1f5f9}
+.ai-mic.rec{background:#fee2e2;color:#dc2626}
+.ai-up{width:40px;height:40px;border:0;border-radius:50%;background:#a8cef8;color:#0f172a;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:background .15s ease,transform .12s ease,color .15s ease}
+.ai-up.ready{background:#2563eb;color:#fff}
+.ai-up:hover:not(:disabled){transform:translateY(-1px)}
+.ai-up:disabled{opacity:.65;cursor:not-allowed;transform:none}
+@media(max-width:820px){
+  #ai{inset:0;width:100vw;height:100dvh;border-radius:0;border:0}
+  #ai-side{position:fixed;inset:0 auto 0 0;width:min(76vw,270px);height:100dvh;z-index:105;box-shadow:12px 0 32px rgba(15,23,42,.22)}
+  #ai-side{display:none!important}
+  #ai.side #ai-side{display:block!important}
+  .ai-m{max-width:90%}
+  .ai-mode{padding:0 7px;font-size:12px}
+  .ai-pill{min-height:48px;padding:5px 6px 5px 8px}
+  #ai-fab{bottom:calc(16px + env(safe-area-inset-bottom,0px));right:14px}
+}
+@media(max-width:420px){
+  .ai-mode span{max-width:54px;overflow:hidden;text-overflow:ellipsis}
+  .ai-pill textarea{font-size:14px}
+}
 @media print{#ai,#ai-fab{display:none!important}}
 </style>`);
 
@@ -60,12 +86,28 @@
     <div id="ai-log"></div>
     <div id="ai-pick"></div>
     <div class="ai-in-wrap">
-      <div class="ai-in">
-        <label class="ai-attach" title="Attach image">📎<input id="ai-file" type="file" accept="image/*"></label>
-        <textarea id="ai-text" rows="1" placeholder="Ask Inex AI..."></textarea>
-        <button id="ai-send" type="button" aria-label="Send message">
-          <span>Send</span>
-          <svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/></svg>
+      <div class="ai-pill">
+        <label class="ai-plus" title="Attach image">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          <input id="ai-file" type="file" accept="image/*">
+        </label>
+        <textarea id="ai-text" rows="1" placeholder="ask inex"></textarea>
+        <div class="ai-mode-wrap">
+          <button class="ai-mode" id="ai-mode-btn" type="button" aria-expanded="false">
+            <span id="ai-mode-label">Auto</span>
+            <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="ai-menu" id="ai-mode-menu" role="menu">
+            <button type="button" class="on" data-mode="auto">Auto</button>
+            <button type="button" data-mode="fast">Fast</button>
+            <button type="button" data-mode="deep">Deep</button>
+          </div>
+        </div>
+        <button class="ai-mic" id="ai-mic" type="button" title="Voice input" aria-label="Voice input">
+          <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>
+        </button>
+        <button class="ai-up" id="ai-send" type="button" title="Send" aria-label="Send message">
+          <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
         </button>
       </div>
     </div>
@@ -73,7 +115,7 @@
 </div>`);
 
   const q = s => document.querySelector(s), box = q("#ai"), fab = q("#ai-fab"), log = q("#ai-log"), side = q("#ai-side");
-  let chat = "", image = null, sending = false, view = 0;
+  let chat = "", image = null, sending = false, view = 0, mode = "auto", rec = null;
 
   // Show blue scrollbar only while scrolling.
   const bindAutoScrollBar = el => {
@@ -94,17 +136,26 @@
     return `${period}${name}. How can I help you today?`;
   };
 
+  const syncSendState = () => {
+    const hasContent = !!(q("#ai-text").value.trim() || image);
+    const btn = q("#ai-send");
+    btn.classList.toggle("ready", hasContent);
+    btn.disabled = sending;
+  };
+
   const autoResize = () => {
     const t = q("#ai-text");
-    t.style.height = "auto";
-    t.style.height = Math.min(t.scrollHeight, 130) + "px";
+    t.style.height = "36px";
+    t.style.height = Math.min(t.scrollHeight, 112) + "px";
+    syncSendState();
   };
 
   const renderPick = name => {
     const pick = q("#ai-pick");
-    if (!name) { pick.innerHTML = ""; return; }
+    if (!name) { pick.innerHTML = ""; syncSendState(); return; }
     pick.innerHTML = `<span class="ai-chip">📎 <span>${esc(name)}</span><button type="button" title="Remove">✕</button></span>`;
     pick.querySelector("button").onclick = () => { image = null; q("#ai-file").value = ""; renderPick(""); };
+    syncSendState();
   };
 
   const call = (action, data) => { quiet = true; const p = API.call(action, data); quiet = false; return p; };
@@ -171,21 +222,62 @@
     } catch (x) { toast("Could not read that image", 1); }
   };
 
+  // Mode selector (Auto / Fast / Deep)
+  const modeBtn = q("#ai-mode-btn"), modeMenu = q("#ai-mode-menu");
+  modeBtn.onclick = e => {
+    e.stopPropagation();
+    const open = modeMenu.classList.toggle("open");
+    modeBtn.setAttribute("aria-expanded", String(open));
+  };
+  modeMenu.querySelectorAll("button").forEach(btn => {
+    btn.onclick = () => {
+      mode = btn.dataset.mode;
+      q("#ai-mode-label").textContent = btn.textContent;
+      modeMenu.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === btn));
+      modeMenu.classList.remove("open");
+      modeBtn.setAttribute("aria-expanded", "false");
+    };
+  });
+  document.addEventListener("click", () => { modeMenu.classList.remove("open"); modeBtn.setAttribute("aria-expanded", "false"); });
+
+  // Voice input (Web Speech API)
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const micBtn = q("#ai-mic");
+  if (!SpeechRec) {
+    micBtn.style.display = "none";
+  } else {
+    micBtn.onclick = () => {
+      if (rec) { rec.stop(); return; }
+      rec = new SpeechRec();
+      rec.interimResults = true;
+      const startText = q("#ai-text").value;
+      micBtn.classList.add("rec");
+      rec.onresult = ev => {
+        const transcript = Array.from(ev.results).map(r => r[0].transcript).join("");
+        q("#ai-text").value = (startText ? startText + " " : "") + transcript;
+        autoResize();
+      };
+      rec.onend = rec.onerror = () => { micBtn.classList.remove("rec"); rec = null; };
+      rec.start();
+    };
+  }
+
   const send = async () => {
     const t = q("#ai-text"), text = t.value.trim(), img = image, mine = view;
     if (sending || (!text && !img)) return;
-    sending = true; q("#ai-send").disabled = true;
+    if (rec) rec.stop();
+    sending = true;
     t.value = ""; autoResize(); image = null; renderPick(""); q("#ai-file").value = "";
     bubble("user", text + (img ? " 📎" : "")); const w = spinner(); fab.firstElementChild.style.animation = "spinLogo 1s linear infinite";
     try {
-      const r = await call("aiSend", {chat_id: chat, text, image: img ? {mime: img.mime, data: img.data} : null});
+      const r = await call("aiSend", {chat_id: chat, text, mode, image: img ? {mime: img.mime, data: img.data} : null});
       if (mine === view) { chat = r.chat_id; bubble("assistant", r.reply); r.actions.forEach(card); }
     } catch (e) {
       if (mine === view) {
         bubble("assistant", e.message); t.value = text; autoResize();
         if (img) { image = img; renderPick(img.name || "image"); }
       }
-    } finally { w.remove(); sending = false; q("#ai-send").disabled = false; fab.firstElementChild.style.animation = ""; }
+    } finally { w.remove(); sending = false; syncSendState(); fab.firstElementChild.style.animation = ""; }
   };
 
   q("#ai-send").onclick = send;
