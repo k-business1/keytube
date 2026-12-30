@@ -2,6 +2,7 @@
 (() => {
   const logo = "assets/images/logo.png";
   document.head.insertAdjacentHTML("beforeend", `<style>
+:root{--ai-nav-h:64px}
 #ai-fab{position:fixed;right:18px;bottom:70px;z-index:80;width:56px;height:56px;border-radius:50%;border:1px solid var(--bd);background:#fff;box-shadow:0 8px 22px rgba(11,42,111,.2);cursor:pointer;padding:9px;transition:transform .18s ease,box-shadow .18s ease}
 #ai-fab:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(11,42,111,.28)}
 #ai-fab img,.ai-head img{width:100%;height:100%;object-fit:contain}
@@ -55,14 +56,13 @@
 .ai-up:hover:not(:disabled){transform:translateY(-1px)}
 .ai-up:disabled{opacity:.65;cursor:not-allowed;transform:none}
 @media(max-width:820px){
-  #ai{inset:0;width:100vw;height:100dvh;border-radius:0;border:0}
-  #ai-side{position:fixed;inset:0 auto 0 0;width:min(76vw,270px);height:100dvh;z-index:105;box-shadow:12px 0 32px rgba(15,23,42,.22)}
-  #ai-side{display:none!important}
+  #ai{top:0;left:0;right:0;bottom:calc(var(--ai-nav-h) + env(safe-area-inset-bottom,0px));width:100vw;height:auto;max-height:calc(100dvh - var(--ai-nav-h) - env(safe-area-inset-bottom,0px));border-radius:0;border:0;z-index:95}
+  #ai-side{position:fixed;inset:0 auto 0 0;width:min(76vw,270px);height:100%;z-index:105;box-shadow:12px 0 32px rgba(15,23,42,.22);display:none!important}
   #ai.side #ai-side{display:block!important}
   .ai-m{max-width:90%}
   .ai-mode{padding:0 7px;font-size:12px}
   .ai-pill{min-height:48px;padding:5px 6px 5px 8px}
-  #ai-fab{bottom:calc(16px + env(safe-area-inset-bottom,0px));right:14px}
+  #ai-fab{bottom:calc(var(--ai-nav-h) + 12px + env(safe-area-inset-bottom,0px));right:14px;z-index:94}
 }
 @media(max-width:420px){
   .ai-mode span{max-width:54px;overflow:hidden;text-overflow:ellipsis}
@@ -116,6 +116,15 @@
 
   const q = s => document.querySelector(s), box = q("#ai"), fab = q("#ai-fab"), log = q("#ai-log"), side = q("#ai-side");
   let chat = "", image = null, sending = false, view = 0, mode = "auto", rec = null;
+
+  // Auto-measure the mobile bottom nav bar so #ai and #ai-fab sit above it.
+  const syncNavOffset = () => {
+    const nav = document.querySelector("nav.bottom-nav, .bottom-nav, .tab-bar, [data-bottom-nav]");
+    const h = nav && nav.offsetParent !== null ? Math.round(nav.getBoundingClientRect().height) : 0;
+    document.documentElement.style.setProperty("--ai-nav-h", (h || 64) + "px");
+  };
+  syncNavOffset();
+  window.addEventListener("resize", syncNavOffset, { passive: true });
 
   // Show blue scrollbar only while scrolling.
   const bindAutoScrollBar = el => {
@@ -290,8 +299,10 @@
 
   // Show the button only to a signed-in business user.
   setInterval(() => {
+    syncNavOffset();
     const ok = !!(S.user && S.user.role !== "admin" && !q("#app").hidden);
     if (!ok) box.hidden = true;
     fab.hidden = !ok || !box.hidden;
+    document.body.classList.toggle("ai-open", !box.hidden);
   }, 1000);
 })();
