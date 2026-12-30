@@ -22,7 +22,12 @@
 #ai-log.scrolling::-webkit-scrollbar-thumb,#ai-side.scrolling::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3b82f6,#1d4ed8)}
 .ai-m{max-width:82%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.48}
 .ai-m.user{align-self:flex-end;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;border-bottom-right-radius:5px;box-shadow:0 4px 12px rgba(37,99,235,.22)}
-.ai-m.assistant{align-self:flex-start;background:#fff;color:var(--tx);border:1px solid var(--bd);border-bottom-left-radius:5px}
+.ai-m.assistant{align-self:flex-start;background:#fff;color:var(--tx);border:1px solid var(--bd);border-bottom-left-radius:5px;white-space:normal}
+.ai-m ol,.ai-m ul{margin:4px 0 4px 18px;padding:0;display:flex;flex-direction:column;gap:5px}
+.ai-m code{background:#f1f5f9;padding:1px 5px;border-radius:5px;font-size:.9em}
+.ai-m pre{background:#0f172a;color:#f8fafc;padding:10px 12px;border-radius:10px;overflow-x:auto;margin:6px 0;font-size:12.5px}
+.ai-m pre code{background:none;padding:0;color:inherit}
+.ai-m sup{font-size:.72em;line-height:0}
 .ai-card{background:#fff;border:1px solid var(--bd);border-left:4px solid var(--blue,#2563eb);border-radius:12px;padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:6px;flex-shrink:0}
 .ai-card div{display:flex;justify-content:space-between;gap:12px}
 .ai-wait{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13px}
@@ -145,6 +150,48 @@
     return `${period}${name}. How can I help you today?`;
   };
 
+  const formatMarkdown = raw => {
+    const blocks = [];
+    let s = String(raw || "").replace(/\r\n/g, "\n");
+    // Protect fenced code blocks first.
+    s = s.replace(/```([\w-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+      const idx = blocks.push(`<pre><code>${esc(code.trimEnd())}</code></pre>`) - 1;
+      return `\u0000BLOCK${idx}\u0000`;
+    });
+    s = esc(s);
+    // Inline math like $m^3$ and m^3 -> m³
+    s = s.replace(/\$([^$\n]+)\$/g, (_, inner) => inner.replace(/\^(\d+)/g, "<sup>$1</sup>"));
+    s = s.replace(/\bm\^3\b/g, "m³");
+    // Inline code, bold, italic
+    s = s.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+    s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>");
+    // Ordered & unordered lists
+    const lines = s.split("\n");
+    const out = [];
+    let listType = null;
+    const closeList = () => {
+      if (listType) { out.push(listType === "ol" ? "</ol>" : "</ul>"); listType = null; }
+    };
+    for (const line of lines) {
+      const olMatch = line.match(/^\d+\.\s+(.*)$/);
+      const ulMatch = line.match(/^[-*]\s+(.*)$/);
+      if (olMatch) {
+        if (listType !== "ol") { closeList(); out.push("<ol>"); listType = "ol"; }
+        out.push(`<li>${olMatch[1]}</li>`);
+      } else if (ulMatch) {
+        if (listType !== "ul") { closeList(); out.push("<ul>"); listType = "ul"; }
+        out.push(`<li>${ulMatch[1]}</li>`);
+      } else {
+        closeList();
+        out.push(line);
+      }
+    }
+    closeList();
+    return out.join("<br>").replace(/<\/(ol|ul)><br>/g, "</$1>").replace(/<br><(ol|ul)>/g, "<$1>")
+      .replace(/\u0000BLOCK(\d+)\u0000/g, (_, i) => blocks[Number(i)]);
+  };
+
   const syncSendState = () => {
     const hasContent = !!(q("#ai-text").value.trim() || image);
     const btn = q("#ai-send");
@@ -170,7 +217,11 @@
   const call = (action, data) => { quiet = true; const p = API.call(action, data); quiet = false; return p; };
   const scroll = () => { log.scrollTop = log.scrollHeight; };
   const bubble = (role, text) => {
-    const d = document.createElement("div"); d.className = "ai-m " + role; d.textContent = text; log.append(d); scroll(); return d;
+    const d = document.createElement("div");
+    d.className = "ai-m " + role;
+    if (role === "assistant") d.innerHTML = formatMarkdown(text);
+    else d.textContent = text;
+    log.append(d); scroll(); return d;
   };
   const spinner = () => {
     const d = document.createElement("div"); d.className = "ai-wait";
