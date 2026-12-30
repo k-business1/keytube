@@ -3,8 +3,7 @@
   const logo = "assets/images/logo.png";
   document.head.insertAdjacentHTML("beforeend", `<style>
 :root{--ai-nav-h:64px}
-#ai-fab{position:fixed;right:18px;bottom:70px;z-index:80;width:58px;height:58px;border-radius:10px;border:1px solid var(--bd);background:#fff;box-shadow:0 8px 22px rgba(11,42,111,.2);cursor:pointer;padding:9px;transition:transform .18s ease,box-shadow .18s ease}
-@media(min-width:821px){#ai-fab{clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}}
+#ai-fab{position:fixed;right:18px;bottom:70px;z-index:80;width:56px;height:56px;border-radius:50%;border:1px solid var(--bd);background:#fff;box-shadow:0 8px 22px rgba(11,42,111,.2);cursor:pointer;padding:9px;transition:transform .18s ease,box-shadow .18s ease}
 #ai-fab:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(11,42,111,.28)}
 #ai-fab img,.ai-head img{width:100%;height:100%;object-fit:contain}
 #ai{position:fixed;right:18px;bottom:70px;z-index:90;width:min(740px,calc(100vw - 36px));height:min(640px,calc(100dvh - 90px));display:flex;background:#fff;border:1px solid var(--bd);border-radius:22px;overflow:hidden;box-shadow:0 18px 50px rgba(11,42,111,.22)}
