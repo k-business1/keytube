@@ -396,3 +396,4 @@ document.querySelectorAll('aside, main').forEach((el) => {
   new MutationObserver(paint).observe(document.body,{childList:true,subtree:true});
   paint();
 })();
+document.querySelector("#lo").onclick = () => API.logout();
