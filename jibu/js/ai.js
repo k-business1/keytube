@@ -225,7 +225,7 @@
   };
   const spinner = () => {
     const d = document.createElement("div"); d.className = "ai-wait";
-    d.innerHTML = `<img src="${logo}" alt=""><span>Syncing...</span>`; log.append(d); scroll(); return d;
+    d.innerHTML = `<img src="${logo}" alt=""><span class="cloud-sync"><style>.cloud-sync{display:inline-flex;align-items:center;height:1.4em;overflow:hidden;font-weight:500;vertical-align:middle}.cloud-sync-track{display:flex;flex-direction:column;line-height:1.4em;animation:cloud-slide 6s cubic-bezier(.22,1,.36,1) infinite}.cloud-sync-track span{height:1.4em;white-space:nowrap;animation:cloud-drift 2.4s ease-in-out infinite}@keyframes cloud-slide{0%,18%{transform:translateY(0)}25%,43%{transform:translateY(-25%)}50%,68%{transform:translateY(-50%)}75%,93%{transform:translateY(-75%)}100%{transform:translateY(0)}}@keyframes cloud-drift{0%,100%{transform:translateX(0);opacity:.75}50%{transform:translateX(4px);opacity:1}}</style><span class="cloud-sync-track"><span>Thinking...</span><span>Analysing data...</span><span>Reading...</span><span>Re-analysing...</span></span></span>`; log.append(d); scroll(); return d;
   };
   const fresh = () => {
     view++; chat = ""; image = null; renderPick(""); q("#ai-file").value = ""; log.innerHTML = "";
@@ -347,11 +347,11 @@
   q("#ai-new").onclick = fresh;
   q("#ai-x").onclick = () => { box.hidden = true; fab.hidden = false; fresh(); };
   fab.onclick = () => { fab.hidden = true; box.hidden = false; fresh(); };
-
-  // Show the button only to a signed-in business user.
   setInterval(() => {
     syncNavOffset();
-    const ok = !!(S.user && S.user.role !== "admin" && !q("#app").hidden);
+    const isUser = !!(S.user && S.user.role !== "admin");
+    const isAdmin = q("#ttl").textContent === "Software Owner";
+    const ok = !q("#app").hidden && (isUser || isAdmin);
     if (!ok) box.hidden = true;
     fab.hidden = !ok || !box.hidden;
     document.body.classList.toggle("ai-open", !box.hidden);
